@@ -468,7 +468,7 @@ async function menu(kind){
    +others.map(f=>`<div class="item">📎 <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener" download="${esc(f.name)}" style="color:#fff">${esc(f.name)}</a> <span class="small">${(f.size/1024).toFixed(1)} KB</span></div>`).join('')
    ||(!imgs.length?'<div class="small">no files shared yet</div>':'')}
  if(kind==='about'){modal(`<h1>RULES &amp; HELP</h1><div style="font-size:13px;display:flex;flex-direction:column;gap:8px">
-  <div>1. Be kind. No harassment, hate or spam.</div><div>2. Have common sense.</div><div>3. Don't share other people's private info.</div><div>4. dont make pointless dramas and think its gonna be okay, take it in dms</div>
+  <div>1. Be kind. No harassment, hate or spam.</div><div>2. Have common sense.</div><div>3. Don't share other people's private info.</div><div>4. dont make pointless dramas and think its gonna be okay</div><div>5. if youre affiliated with malicious intent or youre a fucking skid/larp get out this site isnt for you</div>
   <div>See something bad? Tap <b>⚑ report</b> under the message and moderators will review it.</div>
   <div>Moderators can warn, mute, or ban people who break the rules.</div>
   <div class="small">You are signed in as @${esc(me.username)} (${esc(me.role)}).</div></div>`)}

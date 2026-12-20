@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Katies Nightmare [乱]">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Katies Nightmare [乱]</title>
 <link rel="icon" type="image/png" href="imgs/siteprofile.png">
 <!-- Link preview (Discord, Twitter, etc.) -->
@@ -18,43 +25,45 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--dim:#888;--line:#333}
 html,body{height:100%;overscroll-behavior:none}
-body{font-family:"Courier New",monospace;color:#fff;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overflow:hidden;background:#000 url(bg.jpg) center/cover fixed}
-body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:0}
+body{font-family:"Courier New",monospace;color:#fff;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overflow:hidden;background:var(--bg) url(bg.jpg) center/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:var(--scrim,rgba(0,0,0,.74));z-index:0}
 .screen{display:none;position:relative;z-index:1}.screen.on{display:flex}
-h1{font-size:18px;letter-spacing:3px;text-shadow:0 0 8px #fff}
-button{font:inherit;background:#000;color:#fff;border:1px solid #fff;padding:7px 12px;cursor:pointer}
+h1{font-size:15px;letter-spacing:2px;text-shadow:0 0 8px #fff}
+button{font:inherit;background:var(--bg);color:#fff;border:1px solid #fff;padding:7px 12px;cursor:pointer}
 button:hover:not(:disabled){background:#fff;color:#000}button:disabled{opacity:.35;cursor:not-allowed}
 button.sm{padding:2px 7px;font-size:11px;border-color:#555}
-input,textarea{font:inherit;background:#000;color:#fff;border:1px solid var(--line);padding:9px;width:100%}
+input,textarea,select{font:inherit;background:var(--bg);color:#fff;border:1px solid var(--line);padding:9px;width:100%}
 input:focus,textarea:focus{outline:none;border-color:#fff}
 input[type=checkbox]{width:auto}
 .small{font-size:11px;color:var(--dim)}
 .center{align-items:center;justify-content:center;height:100vh;height:100dvh}
-.card{background:rgba(0,0,0,.92);border:1px solid #fff;padding:24px;width:360px;max-width:94vw;display:flex;flex-direction:column;gap:12px;position:relative}
+.card{background:var(--card,rgba(0,0,0,.92));border:1px solid #fff;padding:24px;width:360px;max-width:94vw;display:flex;flex-direction:column;gap:12px;position:relative}
 .card.wide{width:720px;max-height:88vh;overflow:auto}
 .tabs{display:flex;gap:6px}.tabs button.on{background:#fff;color:#000}
 .err{color:#fff;font-size:12px;border-left:3px solid #fff;padding-left:8px;min-height:0}
-.av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222;border:1px solid #fff;flex:none;filter:grayscale(1)}
+.av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222;border:1px solid #fff;flex:none}
 .av.xl{width:84px;height:84px}.av.s{width:24px;height:24px}
-#app{height:100vh;height:100dvh;max-width:1150px;margin:auto;border:1px solid var(--line);background:rgba(0,0,0,.55);backdrop-filter:blur(3px);width:100%}
+#app{height:100vh;height:100dvh;max-width:1150px;margin:auto;border:1px solid var(--line);background:var(--panel,rgba(0,0,0,.55));backdrop-filter:blur(3px);width:100%}
 aside{width:250px;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
 .me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);cursor:pointer}.me:hover{border-color:#fff}
-#online{overflow:auto;display:flex;flex-direction:column;gap:6px}
-#online div{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+#people{overflow:auto;flex:1;min-height:0}
+#online,#offline{display:flex;flex-direction:column;gap:6px}
+#offline{opacity:.55}
+#online div,#offline div{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
 main{flex:1;display:flex;flex-direction:column;min-width:0}
 #top{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
 #burger{display:none}
 #pin{padding:6px 14px;border-bottom:1px solid var(--line);font-size:12px;display:none;background:rgba(255,255,255,.07)}
 #msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
 .m{display:flex;gap:10px;max-width:82%}.m.mine{align-self:flex-end;flex-direction:row-reverse}
-.b{border:1px solid var(--line);padding:8px 12px;background:rgba(0,0,0,.6);min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
+.b{border:1px solid var(--line);padding:8px 12px;background:var(--bubble,rgba(0,0,0,.6));font-size:var(--fs,15px);min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
 .mine .b{background:#fff;color:#000}
 .n{font-size:11px;color:var(--dim);margin-bottom:3px}.mine .n{color:#444}
 .n .nm{cursor:pointer;font-weight:bold;color:#fff}.mine .n .nm{color:#000}
 .badge{border:1px solid currentColor;padding:0 4px;font-size:10px;margin-left:4px}
 .acts{display:flex;gap:4px;margin-top:5px;opacity:.55}.m:hover .acts{opacity:1}
 .del{color:var(--dim);font-style:italic}
-img.up,video.up{max-width:260px;max-height:260px;display:block;margin-top:4px;filter:grayscale(1)}
+img.up,video.up{max-width:260px;max-height:260px;display:block;margin-top:4px}
 .b a{color:inherit}
 form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 #note{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:8px 16px;z-index:20;display:none;max-width:90vw}
@@ -62,11 +71,20 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .x{position:absolute;top:8px;right:8px;padding:1px 7px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .item{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.menu{display:flex;flex-direction:column;gap:6px}.menu button{text-align:left}
+.flash .b{outline:2px solid #fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;width:100%}
+.grid img{width:100%;height:110px;object-fit:cover;display:block}
+.opt{display:flex;gap:10px;align-items:flex-start;font-size:13px}.opt input[type=checkbox]{margin-top:3px}
+.ment .b{border-color:#fff;box-shadow:0 0 8px rgba(255,255,255,.55)}
+img.up.blur{filter:blur(16px);cursor:pointer}
+.compact #msgs{gap:4px}.compact .m>.av{width:26px;height:26px}.compact .b{padding:3px 8px}
+.nomotion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4}
-#mtitle{display:none;font-size:15px;letter-spacing:3px}
+#mtitle{display:none;font-size:13px;letter-spacing:2px}
 @media(max-width:760px){
  #app{border:none;position:relative}
- aside{position:fixed;left:0;top:0;bottom:0;width:80vw;max-width:300px;z-index:5;background:#000;transform:translateX(-105%);transition:transform .2s;display:flex;padding-top:calc(14px + env(safe-area-inset-top));overflow:auto}
+ aside{position:fixed;left:0;top:0;bottom:0;width:80vw;max-width:300px;z-index:5;background:var(--bg);transform:translateX(-105%);transition:transform .2s;display:flex;padding-top:calc(14px + env(safe-area-inset-top));overflow:auto}
  aside.open{transform:none}
  aside.open ~ #scrim,#scrim.on{display:block}
  #burger{display:block;font-size:18px;padding:6px 12px}
@@ -89,7 +107,7 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
  .tabs{flex-wrap:wrap}
  .item{padding:8px}
  #note{width:92vw;text-align:center}
- #online div{padding:4px 0}
+ #online div,#offline div{padding:4px 0}
 }
 </style></head><body>
 <div id="note"></div>
@@ -113,7 +131,16 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
  <h1>KATIES NIGHTMARE.</h1>
  <div class="me" id="meBtn"><img class="av" id="meAv"><div><div id="meName"></div><div class="small" id="meUser"></div><div class="small">⚙ settings</div></div></div>
  <button id="modBtn" style="display:none">🛡 moderation <span id="repCnt"></span></button>
- <div class="small">// online <span id="cnt"></span></div><div id="online"></div>
+ <div class="menu">
+  <button data-menu="settings">⚙ settings</button>
+  <button data-menu="pins">📌 pinned messages</button>
+  <button data-menu="members">👥 members</button>
+  <button data-menu="search">🔍 search messages</button>
+  <button data-menu="files">🖼 shared files</button>
+  <button data-menu="about">ℹ rules &amp; help</button>
+  <button data-menu="install" id="installBtn">📲 install app</button>
+ </div>
+ <div class="small">// online <span id="cnt"></span></div><div id="people"><div id="online"></div><div class="small" style="margin:12px 0 6px">// offline <span id="offCnt"></span></div><div id="offline"></div></div>
 </aside>
 <div id="scrim"></div>
 <main>
@@ -140,7 +167,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
 const isMod=p=>!!p&&(p.role==='mod'||p.role==='admin');
-const fmt=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const fmt=t=>{const d=new Date(t),h12=!(typeof prefs!=='undefined'&&prefs.hour24);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:h12}):d.toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:h12})};
 const avCache={};
 function av(p){if(p&&p.avatar_url)return p.avatar_url;const ch=((p&&p.display_name)||'?')[0].toUpperCase();
  if(avCache[ch])return avCache[ch];const c=document.createElement('canvas');c.width=c.height=100;const x=c.getContext('2d');
@@ -206,7 +233,7 @@ async function boot(){
 function subscribe(){
  if(chan)sb.removeChannel(chan);
  chan=sb.channel('room',{config:{presence:{key:me.id}}})
- .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{await ensureProfile(p.new.user_id);upsertMsg(p.new)})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{await ensureProfile(p.new.user_id);upsertMsg(p.new);notifyNew(p.new)})
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>upsertMsg(p.new))
  .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{const n=p.new;if(!n||!n.id)return;profiles[n.id]=n;
    if(n.id===me.id){if(n.banned)return location.reload();me=n;renderMe();updateComposer();$('modBtn').style.display=isMod(me)?'block':'none'}
@@ -221,24 +248,28 @@ async function ensureProfile(id){if(profiles[id])return;const {data}=await sb.fr
 /* ---------- render ---------- */
 function renderMe(){$('meAv').src=av(me);$('meName').textContent=me.display_name;$('meUser').textContent='@'+me.username+(isMod(me)?' · '+me.role:'');$('modBtn').style.display=isMod(me)?'block':'none'}
 function renderAll(){renderMsgs(false);renderOnline();updateComposer()}
-function renderOnline(){$('cnt').textContent='('+onlineIds.length+')';const box=$('online');box.innerHTML='';
- onlineIds.forEach(id=>{const u=profiles[id];if(!u)return;const d=document.createElement('div');d.dataset.user=id;
-  d.innerHTML=`<img class="av s" src="${esc(av(u))}"><span>${esc(u.display_name)}${isMod(u)?' <span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''}</span>`;box.appendChild(d)})}
+function personRow(u,id){return `<div data-user="${esc(id)}"><img class="av s" src="${esc(av(u))}"><span>${esc(u.display_name)}${isMod(u)?' <span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''}${id===me.id?' (you)':''}</span></div>`}
+function renderOnline(){const on=new Set(onlineIds);on.add(me.id);
+ const ol=[...on].map(id=>profiles[id]).filter(Boolean);
+ const off=Object.values(profiles).filter(u=>!on.has(u.id)&&!u.banned).sort((a,b)=>(isMod(b)-isMod(a))||a.display_name.localeCompare(b.display_name));
+ $('cnt').textContent='('+ol.length+')';$('offCnt').textContent='('+off.length+')';
+ $('online').innerHTML=ol.map(u=>personRow(u,u.id)).join('');
+ $('offline').innerHTML=off.slice(0,80).map(u=>personRow(u,u.id)).join('')+(off.length>80?'<div class="small">+'+(off.length-80)+' more in members</div>':'')}
 function fileHTML(f){const u=esc(safeUrl(f.url));const t=f.type||'';
- if(/^image\/(png|jpe?g|gif|webp)$/.test(t))return `<a href="${u}" target="_blank" rel="noopener"><img class="up" src="${u}" alt=""></a>`;
+ if(/^image\/(png|jpe?g|gif|webp)$/.test(t))return prefs.inlineImages?`<a href="${u}" target="_blank" rel="noopener"><img class="up${prefs.blurImages?' blur':''}" src="${u}" alt=""></a>`:`<div>🖼 <a href="${u}" target="_blank" rel="noopener">${esc(f.name)}</a></div>`;
  if(t.startsWith('audio/'))return `<audio controls src="${u}"></audio>`;
  if(t.startsWith('video/'))return `<video class="up" controls src="${u}"></video>`;
  return `<div>📎 <a href="${u}" target="_blank" rel="noopener" download="${esc(f.name)}">${esc(f.name)}</a> <span class="small">(${(f.size/1024).toFixed(1)} KB)</span></div>`}
 function renderMsgs(keep){const box=$('msgs');const stick=!keep||box.scrollHeight-box.scrollTop-box.clientHeight<90;const prev=box.scrollTop;
  let h=hasMore?'<button class="sm" data-act="older">load older messages</button>':'';
- msgs.forEach(m=>{const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
+ msgs.forEach(m=>{if(prefs.blocked.includes(m.user_id))return;const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
   const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${esc(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
   let acts='';
   if(!m.deleted){
    if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
    if(mine||canMod(u))acts+=`<button class="sm" data-act="del" data-id="${m.id}">🗑 delete</button>`;
    if(isMod(me))acts+=`<button class="sm" data-act="pin" data-id="${m.id}">${m.pinned?'unpin':'📌 pin'}</button>`}
-  h+=`<div class="m${mine?' mine':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${body}<div class="acts">${acts}</div></div></div>`});
+  h+=`<div id="msg-${m.id}" class="m${mine?' mine':''}${mentions(m)?' ment':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${body}<div class="acts">${acts}</div></div></div>`});
  box.innerHTML=h;box.scrollTop=stick?box.scrollHeight:prev;
  const pb=$('pin');if(pins.length){const p=pins[pins.length-1],u=profiles[p.user_id]||{};pb.style.display='block';pb.innerHTML=`📌 <b>${esc(u.display_name||'')}</b>: ${esc((p.content||'(attachment)').slice(0,160))}${pins.length>1?' <span class="small">(+'+(pins.length-1)+' more)</span>':''}`}else pb.style.display='none'}
 function upsertMsg(m){const i=msgs.findIndex(x=>x.id===m.id);if(i>=0)msgs[i]=m;else{msgs.push(m);msgs.sort((a,b)=>a.id-b.id)}
@@ -277,7 +308,7 @@ $('msgs').onclick=async e=>{
  if(act==='report'){const r=prompt('Why are you reporting this message?');if(r===null)return;await rpc('report_message',{p_id:id,p_reason:r},'Reported. Moderators will review it.')}
  if(act==='del'){if(!confirm('Delete this message?'))return;const own=m&&m.user_id===me.id;const r=own?'':prompt('Reason (optional)')||'';await rpc('delete_message',{p_id:id,p_reason:r})}
  if(act==='pin')await rpc('pin_message',{p_id:id,p_pinned:!m.pinned})};
-$('online').onclick=e=>{const d=e.target.closest('[data-user]');if(d)userCard(d.dataset.user)};
+$('people').onclick=e=>{const d=e.target.closest('[data-user]');if(d)userCard(d.dataset.user)};
 
 /* ---------- modal ---------- */
 function modal(html,wide){$('card').className='card'+(wide?' wide':'');$('card').innerHTML='<button class="x" data-act="close">✕</button>'+html;$('modal').classList.add('open')}
@@ -286,7 +317,7 @@ $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 const closeDrawer=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on')};
 $('burger').onclick=()=>{const o=$('side').classList.toggle('open');$('scrim').classList.toggle('on',o)};
 $('scrim').onclick=closeDrawer;
-$('side').addEventListener('click',e=>{if(e.target.closest('#meBtn,#modBtn,#online [data-user]'))closeDrawer()});
+$('side').addEventListener('click',e=>{if(e.target.closest('#meBtn,#modBtn,[data-menu],#online [data-user],#offline [data-user]'))closeDrawer()});
 $('txt').addEventListener('focus',()=>setTimeout(()=>{$('msgs').scrollTop=$('msgs').scrollHeight},300));
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('msgs').scrollTop=$('msgs').scrollHeight});
 
@@ -296,6 +327,7 @@ async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)r
  let h=`<div style="text-align:center"><img class="av xl" src="${esc(av(u))}"></div><h1 style="text-align:center">${esc(u.display_name)}</h1>
  <div class="small" style="text-align:center">@${esc(u.username)}${isMod(u)?' · '+u.role:''}${muted?' · muted':''}${u.banned?' · banned':''}</div>
  <div>${esc(u.bio||'')}</div><div class="small">joined ${new Date(u.created_at).toLocaleDateString()}</div>`;
+ if(u.id!==me.id)h+=`<div class="row"><button data-act="blockuser" data-u="${esc(u.id)}">${prefs.blocked.includes(u.id)?'unblock':'block (hide their messages)'}</button></div>`;
  if(canMod(u)){h+=`<hr style="border-color:#333"><div class="small">// moderation</div><div class="row" data-uid="${esc(u.id)}">
   <button data-act="warn">warn</button><button data-act="mute" data-m="10">mute 10m</button><button data-act="mute" data-m="60">mute 1h</button>
   <button data-act="mute" data-m="1440">mute 24h</button><button data-act="mute" data-m="0">unmute</button>
@@ -316,6 +348,15 @@ $('card').onclick=async e=>{
   if(['warn','mute','purge','ban','unban','role'].includes(act)){const {data}=await sb.from('profiles').select('*').eq('id',uid).single();if(data)profiles[uid]=data;
    if(document.getElementById('panelBody')){panel(curTab)}else userCard(uid)}
   return}
+ if(act==='stab')return settingsTab(b.dataset.t);
+ if(act==='blockuser'){const id=b.dataset.u;prefs.blocked=prefs.blocked.includes(id)?prefs.blocked.filter(x=>x!==id):[...prefs.blocked,id];savePrefs();renderMsgs(true);return userCard(id)}
+ if(act==='unblock'){prefs.blocked=prefs.blocked.filter(x=>x!==b.dataset.u);savePrefs();renderMsgs(true);return settingsTab('chat')}
+ if(act==='removeav'){newAvatar=null;removeAv=true;$('sAv').src=av({display_name:me.display_name});return}
+ if(act==='changepw'){const pw=$('npw').value;if(pw.length<8)return note('Password must be at least 8 characters.');const {error}=await sb.auth.updateUser({password:pw});$('npw').value='';return note(error?error.message:'Password changed')}
+ if(act==='logoutall'){if(confirm('Log out on all devices?')){await sb.auth.signOut({scope:'global'});location.reload()}return}
+ if(act==='delacct'){if(me.role==='admin')return note('Admins cannot delete their account. Ask another admin to remove your admin role first.');
+  const t=prompt('This permanently deletes your account and all your messages. Type your username ('+me.username+') to confirm:');
+  if(t!==me.username)return;if(await rpc('delete_my_account',{})!==null){await sb.auth.signOut();location.reload()}return}
  if(act==='save')return saveSettings();
  if(act==='logout')return logout();
  if(act==='tab')return panel(b.dataset.t);
@@ -325,24 +366,56 @@ $('card').onclick=async e=>{
  if(['rdel','rres','rdis'].includes(act)){const rid=+b.dataset.r;
   if(act==='rdel'){if(await rpc('delete_message',{p_id:+b.dataset.m,p_reason:'reported'})===null)return}
   await rpc('resolve_report',{p_id:rid,p_status:act==='rdis'?'dismissed':'resolved'});panel('reports');refreshRepCount()}
- if(act==='uopen')return userCard(b.dataset.u)};
+ if(act==='uopen')return userCard(b.dataset.u);
+ if(act==='jump'){closeModal();const el=document.getElementById('msg-'+b.dataset.id);
+  if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)}else note('That message is older than what is loaded. Scroll up and tap "load older messages".')}
+ if(act==='unpinm'){await rpc('pin_message',{p_id:+b.dataset.id,p_pinned:false});menu('pins')}
+ if(act==='dosearch')runSearch()};
 
 /* ---------- settings ---------- */
-let newAvatar=null;
-$('meBtn').onclick=()=>{newAvatar=null;modal(`<h1>SETTINGS</h1><div style="text-align:center"><img class="av xl" id="sAv" src="${esc(av(me))}"></div>
- <input type="file" id="sFile" accept="image/*"><div class="small">username: @${esc(me.username)} (can't be changed)</div>
- <label class="small">display name</label><input id="sName" maxlength="32" value="${esc(me.display_name)}">
- <label class="small">bio</label><textarea id="sBio" maxlength="160" rows="3">${esc(me.bio)}</textarea>
- <div class="row"><button data-act="save">save</button><button data-act="logout">log out</button></div>`);
- $('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
-  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const s=Math.min(img.width,img.height);
-   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);c.toBlob(b=>{newAvatar=b;$('sAv').src=URL.createObjectURL(b)},'image/jpeg',.85)};
-  img.src=URL.createObjectURL(f)}};
+let newAvatar=null,removeAv=false;
+$('meBtn').onclick=()=>openSettings('profile');
+const STABS=[['profile','profile'],['look','appearance'],['chat','chat'],['alerts','alerts'],['account','account']];
+function openSettings(t){newAvatar=null;removeAv=false;
+ modal(`<h1>SETTINGS</h1><div class="tabs">${STABS.map(([k,n])=>`<button data-act="stab" data-t="${k}" id="st_${k}">${n}</button>`).join('')}</div><div id="sbody" style="display:flex;flex-direction:column;gap:12px"></div>`);settingsTab(t||'profile')}
+const tog=(k,label,desc)=>`<label class="opt"><input type="checkbox" data-pref="${k}" ${prefs[k]?'checked':''}><span>${label}${desc?`<div class="small">${desc}</div>`:''}</span></label>`;
+const sel=(k,label,opts)=>`<label class="opt" style="align-items:center"><span style="flex:1">${label}</span><select data-pref="${k}">${opts.map(([v,t])=>`<option value="${v}" ${prefs[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`;
+function settingsTab(t){document.querySelectorAll('[id^=st_]').forEach(b=>b.classList.toggle('on',b.id==='st_'+t));const b=$('sbody');if(!b)return;
+ if(t==='profile'){b.innerHTML=`<div style="text-align:center"><img class="av xl" id="sAv" src="${esc(av(me))}"></div>
+  <input type="file" id="sFile" accept="image/*"><button data-act="removeav">remove picture</button>
+  <div class="small">username: @${esc(me.username)} (can't be changed)</div>
+  <label class="small">display name</label><input id="sName" maxlength="32" value="${esc(me.display_name)}">
+  <label class="small">bio</label><textarea id="sBio" maxlength="160" rows="3">${esc(me.bio)}</textarea>
+  <button data-act="save">save profile</button>`;
+  $('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+   img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const s=Math.min(img.width,img.height);
+    x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);c.toBlob(bl=>{newAvatar=bl;removeAv=false;$('sAv').src=URL.createObjectURL(bl)},'image/jpeg',.85)};
+   img.src=URL.createObjectURL(f)}}
+ if(t==='look'){b.innerHTML=sel('theme','theme',[['black','black'],['gray','charcoal gray']])
+  +sel('font','text size',[['small','small'],['normal','normal'],['large','large']])
+  +tog('bgImage','show background collage')
+  +`<label class="opt" style="align-items:center"><span>background darkness</span><input type="range" min="40" max="95" step="5" data-pref="bgDim" value="${prefs.bgDim}" style="flex:1"></label>`
+  +tog('compact','compact messages','smaller spacing and avatars')+tog('reduceMotion','reduce motion')
+  +'<div class="small">Appearance settings are saved on this device.</div>'}
+ if(t==='chat'){b.innerHTML=tog('enterSend','press Enter to send','turn off to send only with the button')
+  +tog('hour24','24-hour clock')+tog('inlineImages','show images in chat','off = images appear as links')
+  +tog('blurImages','blur images until tapped')
+  +'<div class="small">// blocked users (hidden on this device)</div>'
+  +(prefs.blocked.map(id=>{const u=profiles[id]||{display_name:'unknown',username:id.slice(0,6)};return `<div class="item" style="flex-direction:row;align-items:center"><span style="flex:1">${esc(u.display_name)} <span class="small">@${esc(u.username)}</span></span><button class="sm" data-act="unblock" data-u="${esc(id)}">unblock</button></div>`}).join('')||'<div class="small">nobody blocked</div>')}
+ if(t==='alerts'){b.innerHTML=tog('sound','message sound','plays a soft beep when someone else posts')
+  +tog('desktopNotif','desktop notifications','shown while the app or tab is open in the background')
+  +tog('mentionsOnly','only for @mentions of me','applies to sound and notifications')
+  +'<div class="small">Messages that include @'+esc(me.username)+' are highlighted in chat.</div>'}
+ if(t==='account'){b.innerHTML=`<div class="small">signed in as @${esc(me.username)} · role: ${esc(me.role)}</div>
+  <label class="small">new password</label><input id="npw" type="password" autocomplete="new-password" placeholder="8+ characters"><button data-act="changepw">change password</button>
+  <button data-act="logout">log out</button><button data-act="logoutall">log out on all devices</button>
+  <hr style="border-color:#333"><button data-act="delacct">delete my account</button><div class="small">Permanently removes your account and messages.</div>`}}
 async function saveSettings(){const patch={display_name:$('sName').value.trim()||me.username,bio:$('sBio').value.trim()};
  if(newAvatar){const path=`${me.id}/${Date.now()}.jpg`;const {error}=await sb.storage.from('avatars').upload(path,newAvatar,{contentType:'image/jpeg'});
   if(error)return note('avatar upload failed: '+error.message);patch.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
+ if(removeAv)patch.avatar_url=null;
  const {data,error}=await sb.from('profiles').update(patch).eq('id',me.id).select().single();
- if(error)return note(error.message);me=data;profiles[me.id]=me;renderMe();renderMsgs(true);closeModal();note('Saved',1500)}
+ if(error)return note(error.message);me=data;profiles[me.id]=me;renderMe();renderMsgs(true);renderOnline();closeModal();note('Saved',1500)}
 
 /* ---------- moderation panel ---------- */
 let curTab='reports';
@@ -364,6 +437,86 @@ async function panel(t){curTab=t;document.querySelectorAll('[id^=tab_]').forEach
  if(t==='chat'){body.innerHTML=`<label><input type="checkbox" id="cLock" ${settings.locked?'checked':''}> lock chat (only mods can send)</label>
   <label>slow mode (seconds, 0 = off) <input type="number" id="cSlow" min="0" max="3600" value="${settings.slow_mode_seconds}" style="width:100px"></label>
   <div class="row"><button data-act="applychat">apply</button><button data-act="clearchat">clear chat</button></div>`}}
+
+/* ---------- menu pages ---------- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;$('installBtn').style.display='none'});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('installBtn').style.display='none';
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+document.querySelector('.menu').addEventListener('click',e=>{const b=e.target.closest('[data-menu]');if(b)menu(b.dataset.menu)});
+const brief=m=>{const u=profiles[m.user_id]||{};return `<div class="item"><div class="small">${esc(u.display_name||'unknown')} @${esc(u.username||'')} · ${fmt(m.created_at)}</div>
+ <div>${esc((m.content||'(attachment)').slice(0,300))}</div><div class="row"><button class="sm" data-act="jump" data-id="${m.id}">go to message</button>${isMod(me)&&m.pinned?`<button class="sm" data-act="unpinm" data-id="${m.id}">unpin</button>`:''}</div></div>`};
+async function menu(kind){
+ if(kind==='settings')return openSettings('profile');
+ if(kind==='pins'){modal('<h1>PINNED MESSAGES</h1><div id="mbody" class="row" style="flex-direction:column;flex-wrap:nowrap"></div>',true);
+  $('mbody').innerHTML=pins.slice().reverse().map(brief).join('')||'<div class="small">nothing pinned yet</div>'}
+ if(kind==='members'){modal('<h1>MEMBERS</h1><input id="mq" placeholder="search members"><div id="mbody" style="display:flex;flex-direction:column;gap:6px"></div>',true);
+  const draw=()=>{const q=$('mq').value.toLowerCase();const on=new Set(onlineIds);
+   $('mbody').innerHTML=Object.values(profiles).filter(p=>!p.banned&&(!q||p.username.includes(q)||p.display_name.toLowerCase().includes(q)))
+   .sort((a,b)=>(on.has(b.id)-on.has(a.id))||(isMod(b)-isMod(a))||a.display_name.localeCompare(b.display_name)).slice(0,100)
+   .map(p=>`<div class="item" style="flex-direction:row;align-items:center;gap:10px"><img class="av s" src="${esc(av(p))}"><span style="flex:1">${on.has(p.id)?'● ':'○ '}${esc(p.display_name)} <span class="small">@${esc(p.username)}${isMod(p)?' · '+p.role:''}</span></span><button class="sm" data-act="uopen" data-u="${esc(p.id)}">view</button></div>`).join('')};
+  $('mq').oninput=draw;draw()}
+ if(kind==='search'){modal('<h1>SEARCH</h1><div class="row" style="flex-wrap:nowrap"><input id="sq" placeholder="search messages..."><button data-act="dosearch">go</button></div><div id="mbody" style="display:flex;flex-direction:column;gap:6px"></div>',true);
+  $('sq').addEventListener('keydown',e=>{if(e.key==='Enter')runSearch()});$('sq').focus()}
+ if(kind==='files'){modal('<h1>SHARED FILES</h1><div id="mbody" style="display:flex;flex-direction:column;gap:10px">loading...</div>',true);
+  const {data,error}=await sb.from('messages').select('id,user_id,files,created_at,deleted').order('id',{ascending:false}).limit(300);
+  if(error)return $('mbody').textContent=error.message;
+  const fl=[];(data||[]).filter(m=>!m.deleted).forEach(m=>(m.files||[]).forEach(f=>fl.push({...f,mid:m.id})));
+  const imgs=fl.filter(f=>/^image\/(png|jpe?g|gif|webp)$/.test(f.type)),others=fl.filter(f=>!imgs.includes(f));
+  $('mbody').innerHTML=(imgs.length?'<div class="grid">'+imgs.map(f=>`<a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener"><img src="${esc(safeUrl(f.url))}" loading="lazy" alt=""></a>`).join('')+'</div>':'')
+   +others.map(f=>`<div class="item">📎 <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener" download="${esc(f.name)}" style="color:#fff">${esc(f.name)}</a> <span class="small">${(f.size/1024).toFixed(1)} KB</span></div>`).join('')
+   ||(!imgs.length?'<div class="small">no files shared yet</div>':'')}
+ if(kind==='about'){modal(`<h1>RULES &amp; HELP</h1><div style="font-size:13px;display:flex;flex-direction:column;gap:8px">
+  <div>1. Be kind. No harassment, hate or spam.</div><div>2. No illegal or explicit content.</div><div>3. Don't share other people's private info.</div>
+  <div>See something bad? Tap <b>⚑ report</b> under the message and moderators will review it.</div>
+  <div>Moderators can warn, mute, or ban people who break the rules.</div>
+  <div class="small">You are signed in as @${esc(me.username)} (${esc(me.role)}).</div></div>`)}
+ if(kind==='install'){
+  if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  modal(`<h1>INSTALL APP</h1><div style="font-size:13px;display:flex;flex-direction:column;gap:8px">${ios?
+   '<div>1. Open this page in <b>Safari</b>.</div><div>2. Tap the <b>Share</b> button.</div><div>3. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div>':
+   '<div>Open your browser menu (⋮) and choose <b>Install app</b> or <b>Add to Home screen</b>.</div><div class="small">If you do not see it, open the site in Chrome (Android) or Edge/Chrome (desktop).</div>'}</div>`)}
+}
+async function runSearch(){const q=$('sq').value.trim();if(!q)return;$('mbody').textContent='searching...';
+ const pat='%'+q.replace(/[\\%_]/g,m=>'\\'+m)+'%';
+ const {data,error}=await sb.from('messages').select('*').ilike('content',pat).eq('deleted',false).order('id',{ascending:false}).limit(50);
+ if(error)return $('mbody').textContent=error.message;
+ for(const m of data)await ensureProfile(m.user_id);
+ $('mbody').innerHTML=data.map(brief).join('')||'<div class="small">no results</div>'}
+
+/* ---------- preferences ---------- */
+const THEMES={black:{'--bg':'#000','--panel':'rgba(0,0,0,.55)','--card':'rgba(0,0,0,.92)','--bubble':'rgba(0,0,0,.6)','--line':'#333','--dim':'#888',rgb:'0,0,0',meta:'#000000'},
+ gray:{'--bg':'#1c1c1c','--panel':'rgba(38,38,38,.72)','--card':'rgba(38,38,38,.97)','--bubble':'rgba(64,64,64,.75)','--line':'#5a5a5a','--dim':'#b0b0b0',rgb:'24,24,24',meta:'#1c1c1c'}};
+const DEFAULTS={theme:'black',font:'normal',bgImage:true,bgDim:74,compact:false,reduceMotion:false,enterSend:true,hour24:false,inlineImages:true,blurImages:false,sound:true,desktopNotif:false,mentionsOnly:false,blocked:[]};
+let prefs={...DEFAULTS,...(()=>{try{return JSON.parse(localStorage.getItem('kn_prefs')||'{}')}catch(e){return{}}})()};
+const savePrefs=()=>localStorage.setItem('kn_prefs',JSON.stringify(prefs));
+function applyPrefs(){const r=document.documentElement.style,t=THEMES[prefs.theme]||THEMES.black;
+ Object.entries(t).forEach(([k,v])=>{if(k.startsWith('--'))r.setProperty(k,v)});
+ r.setProperty('--scrim','rgba('+t.rgb+','+(prefs.bgDim/100)+')');
+ r.setProperty('--fs',{small:'13px',normal:'15px',large:'18px'}[prefs.font]||'15px');
+ document.body.style.backgroundImage=prefs.bgImage?'url(bg.jpg)':'none';
+ document.body.classList.toggle('compact',!!prefs.compact);document.body.classList.toggle('nomotion',!!prefs.reduceMotion);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.meta}
+async function setPref(el){const k=el.dataset.pref;let v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
+ if(k==='desktopNotif'&&v){if(!('Notification' in window)){note('Notifications are not supported on this browser');el.checked=false;return}
+  const r=await Notification.requestPermission();if(r!=='granted'){note('Notifications are blocked in your browser settings');el.checked=false;return}}
+ prefs[k]=v;savePrefs();applyPrefs();renderMsgs(true)}
+$('card').addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref)setPref(e.target)});
+$('card').addEventListener('input',e=>{if(e.target.type==='range'&&e.target.dataset.pref)setPref(e.target)});
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!prefs.enterSend)e.preventDefault()});
+$('msgs').addEventListener('click',e=>{const i=e.target.closest('img.blur');if(i){e.preventDefault();e.stopPropagation();i.classList.remove('blur')}},true);
+const mentions=m=>!!m.content&&!!me&&new RegExp('@'+me.username+'\\b','i').test(m.content);
+let actx,unread=0;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=660;g.gain.value=.05;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.12)}catch(e){}}
+function notifyNew(m){if(m.user_id===me.id||prefs.blocked.includes(m.user_id))return;
+ const ment=mentions(m);if(prefs.mentionsOnly&&!ment)return;
+ if(prefs.sound)beep();
+ if(document.hidden){unread++;document.title='('+unread+') katies nightmare.';
+  if(prefs.desktopNotif&&'Notification' in window&&Notification.permission==='granted'){const u=profiles[m.user_id]||{};try{new Notification(u.display_name||'new message',{body:(m.content||'sent a file').slice(0,120),icon:'icons/icon-192.png',tag:'kn'})}catch(e){}}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unread=0;document.title='katies nightmare.'}});
+applyPrefs();
 
 start();
 </script></body></html>

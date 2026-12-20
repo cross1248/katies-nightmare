@@ -6,9 +6,9 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Katies Nightmare [乱]">
+<meta name="apple-mobile-web-app-title" content="katies nightmare.">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>Katies Nightmare [乱]</title>
+<title>katies nightmare.</title>
 <link rel="icon" type="image/png" href="imgs/siteprofile.png">
 <!-- Link preview (Discord, Twitter, etc.) -->
 <meta name="theme-color" content="#808080">
@@ -80,6 +80,14 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 img.up.blur{filter:blur(16px);cursor:pointer}
 .compact #msgs{gap:4px}.compact .m>.av{width:26px;height:26px}.compact .b{padding:3px 8px}
 .nomotion *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+#f{position:relative}
+.pop{display:none;position:absolute;bottom:100%;left:10px;max-width:320px;min-width:200px;background:var(--card);border:1px solid #fff;z-index:6}
+.pop div{display:flex;gap:8px;align-items:center;padding:8px;cursor:pointer;font-size:13px}.pop div:hover{background:#fff;color:#000}
+.rbar{display:none;gap:8px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);font-size:12px;background:rgba(255,255,255,.07)}
+.quote{font-size:11px;border-left:3px solid #888;padding:2px 8px;margin-bottom:5px;opacity:.85;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.mine .quote{border-color:#444}
+.mt{font-weight:bold;text-decoration:underline;cursor:pointer}
+#dmwrap{display:flex;flex-direction:column;gap:10px;height:70vh;height:70dvh;min-height:320px}
 #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4}
 #mtitle{display:none;font-size:13px;letter-spacing:2px}
 @media(max-width:760px){
@@ -132,6 +140,8 @@ img.up.blur{filter:blur(16px);cursor:pointer}
  <div class="me" id="meBtn"><img class="av" id="meAv"><div><div id="meName"></div><div class="small" id="meUser"></div><div class="small">⚙ settings</div></div></div>
  <button id="modBtn" style="display:none">🛡 moderation <span id="repCnt"></span></button>
  <div class="menu">
+  <button data-menu="dms" id="dmBtn">✉ messages <span id="dmBadge"></span></button>
+  <button data-menu="mentions">@ mentions</button>
   <button data-menu="settings">⚙ settings</button>
   <button data-menu="pins">📌 pinned messages</button>
   <button data-menu="members">👥 members</button>
@@ -144,10 +154,12 @@ img.up.blur{filter:blur(16px);cursor:pointer}
 </aside>
 <div id="scrim"></div>
 <main>
- <div id="top"><button id="burger" aria-label="menu">☰</button><span id="mtitle">KATIES NIGHTMARE.</span><span class="small" id="status"></span></div>
+ <div id="top"><button id="burger" aria-label="menu">☰<span id="bb"></span></button><span id="mtitle">KATIES NIGHTMARE.</span><span class="small" id="status"></span></div>
  <div id="pin"></div>
  <div id="msgs"></div>
+ <div id="replybar" class="rbar"></div>
  <form id="f">
+  <div class="pop" id="mpop"></div>
   <button type="button" id="plus" title="Upload files">＋</button>
   <input type="file" id="file" hidden multiple>
   <input id="txt" placeholder="say something..." autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="2000">
@@ -159,8 +171,8 @@ img.up.blur{filter:blur(16px);cursor:pointer}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL='https://phvjvoazpmyxytghkkwm.supabase.co';
-const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBodmp2b2F6cG15eHl0Z2hra3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjI3NDYsImV4cCI6MjExMzI5ODc0Nn0.b1gUtg8-xDF-xjwjOnqhUOoaDTlCW1c8C1sDw0YtYnU';
+const SUPABASE_URL='https://YOUR-PROJECT.supabase.co';
+const SUPABASE_ANON_KEY='YOUR-ANON-KEY';
 const EMAIL_DOMAIN='sleeplate-users.example.com';
 
 const $=id=>document.getElementById(id);
@@ -227,7 +239,7 @@ async function boot(){
   sb.from('messages').select('*').eq('pinned',true).eq('deleted',false).order('id')]);
  profiles={};(pr.data||[]).forEach(x=>profiles[x.id]=x);profiles[me.id]=me;
  settings=st.data||settings;hasMore=(ms.data||[]).length===150;msgs=(ms.data||[]).slice().reverse();pins=pn.data||[];
- show('app');renderMe();renderAll();subscribe();
+ show('app');renderMe();renderAll();subscribe();loadQuotes(msgs);loadDMs();
  if(isMod(me))refreshRepCount();
 }
 function subscribe(){
@@ -240,6 +252,9 @@ function subscribe(){
    renderMsgs(true);renderOnline()})
  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'settings'},p=>{settings=p.new;updateComposer()})
  .on('postgres_changes',{event:'INSERT',schema:'public',table:'warnings',filter:'user_id=eq.'+me.id},p=>alert('⚠ Warning from moderators:\n\n'+p.new.reason))
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'direct_messages'},async p=>{const d=p.new;await ensureProfile(d.sender_id===me.id?d.recipient_id:d.sender_id);upsertDM(d);
+   if(d.recipient_id===me.id){notifyDM(d);if(dmOpen&&dmView.mode==='thread'&&dmView.with===d.sender_id)markRead(d.sender_id)}})
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'direct_messages'},p=>upsertDM(p.new))
  .on('presence',{event:'sync'},()=>{onlineIds=Object.keys(chan.presenceState());renderOnline()})
  .subscribe(async s=>{if(s==='SUBSCRIBED')await chan.track({t:Date.now()})});
 }
@@ -263,17 +278,17 @@ function fileHTML(f){const u=esc(safeUrl(f.url));const t=f.type||'';
 function renderMsgs(keep){const box=$('msgs');const stick=!keep||box.scrollHeight-box.scrollTop-box.clientHeight<90;const prev=box.scrollTop;
  let h=hasMore?'<button class="sm" data-act="older">load older messages</button>':'';
  msgs.forEach(m=>{if(prefs.blocked.includes(m.user_id))return;const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
-  const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${esc(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
+  const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${renderText(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
   let acts='';
   if(!m.deleted){
-   if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
+   acts+=`<button class="sm" data-act="reply" data-id="${m.id}">↩ reply</button>`;if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
    if(mine||canMod(u))acts+=`<button class="sm" data-act="del" data-id="${m.id}">🗑 delete</button>`;
    if(isMod(me))acts+=`<button class="sm" data-act="pin" data-id="${m.id}">${m.pinned?'unpin':'📌 pin'}</button>`}
-  h+=`<div id="msg-${m.id}" class="m${mine?' mine':''}${mentions(m)?' ment':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${body}<div class="acts">${acts}</div></div></div>`});
+  h+=`<div id="msg-${m.id}" class="m${mine?' mine':''}${mentions(m)?' ment':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${quoteHTML(m)}${body}<div class="acts">${acts}</div></div></div>`});
  box.innerHTML=h;box.scrollTop=stick?box.scrollHeight:prev;
  const pb=$('pin');if(pins.length){const p=pins[pins.length-1],u=profiles[p.user_id]||{};pb.style.display='block';pb.innerHTML=`📌 <b>${esc(u.display_name||'')}</b>: ${esc((p.content||'(attachment)').slice(0,160))}${pins.length>1?' <span class="small">(+'+(pins.length-1)+' more)</span>':''}`}else pb.style.display='none'}
 function upsertMsg(m){const i=msgs.findIndex(x=>x.id===m.id);if(i>=0)msgs[i]=m;else{msgs.push(m);msgs.sort((a,b)=>a.id-b.id)}
- pins=pins.filter(x=>x.id!==m.id);if(m.pinned&&!m.deleted)pins.push(m);pins.sort((a,b)=>a.id-b.id);renderMsgs(true)}
+ pins=pins.filter(x=>x.id!==m.id);if(m.pinned&&!m.deleted)pins.push(m);pins.sort((a,b)=>a.id-b.id);renderMsgs(true);loadQuotes([m])}
 function updateComposer(){const muted=me.muted_until&&new Date(me.muted_until)>new Date(),locked=settings.locked&&me.role==='user';
  const dis=muted||locked;$('txt').disabled=$('sendBtn').disabled=$('plus').disabled=dis;
  $('txt').placeholder=muted?'you are muted until '+fmt(me.muted_until):locked?'chat is locked by moderators':'say something...';
@@ -282,7 +297,7 @@ function updateComposer(){const muted=me.muted_until&&new Date(me.muted_until)>n
 
 /* ---------- sending ---------- */
 $('f').onsubmit=async e=>{e.preventDefault();const t=$('txt').value.trim();if(!t)return;
- const id=await rpc('send_message',{p_content:t,p_files:[]});if(id){$('txt').value='';await fetchMsg(id)}};
+ const id=await rpc('send_message',{p_content:t,p_files:[],p_reply_to:replyTo?replyTo.id:null});if(id){$('txt').value='';replyTo=null;renderReplyBar();await fetchMsg(id)}};
 async function fetchMsg(id){const {data}=await sb.from('messages').select('*').eq('id',id).single();if(data)upsertMsg(data)}
 $('plus').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;
@@ -295,16 +310,18 @@ $('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!
   if(error){note('upload failed: '+error.message);continue}
   out.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,url:sb.storage.from('uploads').getPublicUrl(path).data.publicUrl})}
  if(!out.length)return;
- const id=await rpc('send_message',{p_content:$('txt').value.trim(),p_files:out});
- if(id){$('txt').value='';note('sent',1500);await fetchMsg(id)}};
+ const id=await rpc('send_message',{p_content:$('txt').value.trim(),p_files:out,p_reply_to:replyTo?replyTo.id:null});
+ if(id){$('txt').value='';replyTo=null;renderReplyBar();note('sent',1500);await fetchMsg(id)}};
 
 /* ---------- message actions ---------- */
 $('msgs').onclick=async e=>{
  const nm=e.target.closest('[data-user]');if(nm)return userCard(nm.dataset.user);
  const b=e.target.closest('[data-act]');if(!b)return;const id=+b.dataset.id,act=b.dataset.act;
  if(act==='older'){const oldest=msgs[0]?.id;const {data}=await sb.from('messages').select('*').lt('id',oldest).order('id',{ascending:false}).limit(100);
-  hasMore=(data||[]).length===100;for(const m of (data||[]).reverse()){await ensureProfile(m.user_id);msgs.unshift(m)}renderMsgs(true);return}
+  hasMore=(data||[]).length===100;for(const m of (data||[]).reverse()){await ensureProfile(m.user_id);msgs.unshift(m)}renderMsgs(true);loadQuotes(msgs);return}
  const m=msgs.find(x=>x.id===id);
+ if(act==='reply'&&m)return setReply(m);
+ if(act==='jumpq')return jumpTo('msg-'+id);
  if(act==='report'){const r=prompt('Why are you reporting this message?');if(r===null)return;await rpc('report_message',{p_id:id,p_reason:r},'Reported. Moderators will review it.')}
  if(act==='del'){if(!confirm('Delete this message?'))return;const own=m&&m.user_id===me.id;const r=own?'':prompt('Reason (optional)')||'';await rpc('delete_message',{p_id:id,p_reason:r})}
  if(act==='pin')await rpc('pin_message',{p_id:id,p_pinned:!m.pinned})};
@@ -312,7 +329,7 @@ $('people').onclick=e=>{const d=e.target.closest('[data-user]');if(d)userCard(d.
 
 /* ---------- modal ---------- */
 function modal(html,wide){$('card').className='card'+(wide?' wide':'');$('card').innerHTML='<button class="x" data-act="close">✕</button>'+html;$('modal').classList.add('open')}
-function closeModal(){$('modal').classList.remove('open');$('card').innerHTML=''}
+function closeModal(){dmOpen=false;$('modal').classList.remove('open');$('card').innerHTML=''}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
 const closeDrawer=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on')};
 $('burger').onclick=()=>{const o=$('side').classList.toggle('open');$('scrim').classList.toggle('on',o)};
@@ -327,7 +344,7 @@ async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)r
  let h=`<div style="text-align:center"><img class="av xl" src="${esc(av(u))}"></div><h1 style="text-align:center">${esc(u.display_name)}</h1>
  <div class="small" style="text-align:center">@${esc(u.username)}${isMod(u)?' · '+u.role:''}${muted?' · muted':''}${u.banned?' · banned':''}</div>
  <div>${esc(u.bio||'')}</div><div class="small">joined ${new Date(u.created_at).toLocaleDateString()}</div>`;
- if(u.id!==me.id)h+=`<div class="row"><button data-act="blockuser" data-u="${esc(u.id)}">${prefs.blocked.includes(u.id)?'unblock':'block (hide their messages)'}</button></div>`;
+ if(u.id!==me.id)h+=`<div class="row"><button data-act="dmopen" data-u="${esc(u.id)}">✉ message</button><button data-act="blockuser" data-u="${esc(u.id)}">${prefs.blocked.includes(u.id)?'unblock':'block (hide their messages)'}</button></div>`;
  if(canMod(u)){h+=`<hr style="border-color:#333"><div class="small">// moderation</div><div class="row" data-uid="${esc(u.id)}">
   <button data-act="warn">warn</button><button data-act="mute" data-m="10">mute 10m</button><button data-act="mute" data-m="60">mute 1h</button>
   <button data-act="mute" data-m="1440">mute 24h</button><button data-act="mute" data-m="0">unmute</button>
@@ -335,6 +352,7 @@ async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)r
   ${me.role==='admin'?`<button data-act="role" data-r="${u.role==='mod'?'user':'mod'}">${u.role==='mod'?'remove mod':'make mod'}</button>`:''}</div>`}
  modal(h)}
 $('card').onclick=async e=>{
+ const mu=e.target.closest('.mt[data-user]');if(mu)return userCard(mu.dataset.user);
  const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
  if(act==='close')return closeModal();
  const row=b.closest('[data-uid]');const uid=row&&row.dataset.uid;
@@ -348,9 +366,18 @@ $('card').onclick=async e=>{
   if(['warn','mute','purge','ban','unban','role'].includes(act)){const {data}=await sb.from('profiles').select('*').eq('id',uid).single();if(data)profiles[uid]=data;
    if(document.getElementById('panelBody')){panel(curTab)}else userCard(uid)}
   return}
+ if(act==='dmopen')return openDM(b.dataset.u);
+ if(act==='dmback'){dmView={mode:'list'};dmReply=null;renderDM();return}
+ if(act==='dmreply'){dmReply=dms.find(x=>x.id===+b.dataset.id)||null;renderDMReply();const t=$('dmTxt');if(t)t.focus();return}
+ if(act==='dmcancelreply'){dmReply=null;renderDMReply();return}
+ if(act==='dmdel'){if(confirm('Delete this message for both of you?'))await rpc('delete_dm',{p_id:+b.dataset.id});return}
+ if(act==='dmreport'){const r=prompt('Why are you reporting this private message?');if(r!==null)await rpc('report_dm',{p_id:+b.dataset.id,p_reason:r},'Reported. Moderators will review it.');return}
+ if(act==='dmjump'){jumpTo('dm-'+b.dataset.id);return}
+ if(act==='dmattach'){$('dmFile').click();return}
+ if(act==='drres'||act==='drdis'){await rpc('resolve_dm_report',{p_id:+b.dataset.r,p_status:act==='drdis'?'dismissed':'resolved'});panel('reports');refreshRepCount();return}
  if(act==='stab')return settingsTab(b.dataset.t);
- if(act==='blockuser'){const id=b.dataset.u;prefs.blocked=prefs.blocked.includes(id)?prefs.blocked.filter(x=>x!==id):[...prefs.blocked,id];savePrefs();renderMsgs(true);return userCard(id)}
- if(act==='unblock'){prefs.blocked=prefs.blocked.filter(x=>x!==b.dataset.u);savePrefs();renderMsgs(true);return settingsTab('chat')}
+ if(act==='blockuser'){const id=b.dataset.u;prefs.blocked=prefs.blocked.includes(id)?prefs.blocked.filter(x=>x!==id):[...prefs.blocked,id];savePrefs();renderMsgs(true);rpc('set_dm_block',{p_user:id,p_blocked:prefs.blocked.includes(id)});return userCard(id)}
+ if(act==='unblock'){prefs.blocked=prefs.blocked.filter(x=>x!==b.dataset.u);savePrefs();renderMsgs(true);rpc('set_dm_block',{p_user:b.dataset.u,p_blocked:false});return settingsTab('chat')}
  if(act==='removeav'){newAvatar=null;removeAv=true;$('sAv').src=av({display_name:me.display_name});return}
  if(act==='changepw'){const pw=$('npw').value;if(pw.length<8)return note('Password must be at least 8 characters.');const {error}=await sb.auth.updateUser({password:pw});$('npw').value='';return note(error?error.message:'Password changed')}
  if(act==='logoutall'){if(confirm('Log out on all devices?')){await sb.auth.signOut({scope:'global'});location.reload()}return}
@@ -420,14 +447,14 @@ async function saveSettings(){const patch={display_name:$('sName').value.trim()|
 /* ---------- moderation panel ---------- */
 let curTab='reports';
 $('modBtn').onclick=()=>{modal(`<h1>MODERATION</h1><div class="tabs">${['reports','users','log','chat'].map(t=>`<button data-act="tab" data-t="${t}" id="tab_${t}">${t}</button>`).join('')}</div><div id="panelBody" class="row" style="flex-direction:column"></div>`,true);panel('reports')};
-async function refreshRepCount(){const {count}=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');$('repCnt').textContent=count?'('+count+')':''}
+async function refreshRepCount(){const a=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');const b=await sb.from('dm_reports').select('id',{count:'exact',head:true}).eq('status','open');const n=(a.count||0)+(b.count||0);$('repCnt').textContent=n?'('+n+')':''}
 const pname=id=>{const p=profiles[id];return p?esc(p.display_name)+' <span class="small">@'+esc(p.username)+'</span>':'unknown'};
 async function panel(t){curTab=t;document.querySelectorAll('[id^=tab_]').forEach(b=>b.classList.toggle('on',b.id==='tab_'+t));const body=$('panelBody');if(!body)return;body.innerHTML='loading...';
  if(t==='reports'){const {data,error}=await sb.from('reports').select('*, messages(id,content,files,user_id,deleted)').eq('status','open').order('created_at',{ascending:false}).limit(100);
   if(error)return body.textContent=error.message;
   body.innerHTML=(data||[]).map(r=>{const m=r.messages||{};return `<div class="item"><div class="small">${fmt(r.created_at)} · reported by ${pname(r.reporter_id)}</div>
    <div>reason: ${esc(r.reason||'(none)')}</div><div style="border-left:3px solid #555;padding-left:8px">${pname(m.user_id)}: ${m.deleted?'<i>already deleted</i>':esc(m.content||'(attachment)')}</div>
-   <div class="row">${m.deleted?'':`<button data-act="rdel" data-r="${r.id}" data-m="${m.id}">delete message</button>`}<button data-act="rres" data-r="${r.id}">resolve</button><button data-act="rdis" data-r="${r.id}">dismiss</button><button data-act="ruser" data-u="${esc(m.user_id)}">user</button></div></div>`}).join('')||'<div class="small">no open reports</div>'}
+   <div class="row">${m.deleted?'':`<button data-act="rdel" data-r="${r.id}" data-m="${m.id}">delete message</button>`}<button data-act="rres" data-r="${r.id}">resolve</button><button data-act="rdis" data-r="${r.id}">dismiss</button><button data-act="ruser" data-u="${esc(m.user_id)}">user</button></div></div>`}).join('')||'<div class="small">no open reports</div>';await dmReportsSection(body)}
  if(t==='users'){body.innerHTML='<input id="uq" placeholder="search username or display name">'+'<div id="ulist" style="display:flex;flex-direction:column;gap:6px;width:100%"></div>';
   const draw=()=>{const q=$('uq').value.toLowerCase();$('ulist').innerHTML=Object.values(profiles).filter(p=>!q||p.username.includes(q)||p.display_name.toLowerCase().includes(q)).slice(0,60).map(p=>{
    const mu=p.muted_until&&new Date(p.muted_until)>new Date();return `<div class="item" style="flex-direction:row;align-items:center;gap:10px"><img class="av s" src="${esc(av(p))}"><span style="flex:1">${esc(p.display_name)} <span class="small">@${esc(p.username)} ${p.role!=='user'?'· '+p.role:''} ${mu?'· muted':''} ${p.banned?'· BANNED':''}</span></span><button class="sm" data-act="uopen" data-u="${esc(p.id)}">open</button></div>`}).join('')};
@@ -449,6 +476,11 @@ const brief=m=>{const u=profiles[m.user_id]||{};return `<div class="item"><div c
  <div>${esc((m.content||'(attachment)').slice(0,300))}</div><div class="row"><button class="sm" data-act="jump" data-id="${m.id}">go to message</button>${isMod(me)&&m.pinned?`<button class="sm" data-act="unpinm" data-id="${m.id}">unpin</button>`:''}</div></div>`};
 async function menu(kind){
  if(kind==='settings')return openSettings('profile');
+ if(kind==='dms')return openDMList();
+ if(kind==='mentions'){modal('<h1>MENTIONS</h1><div id="mbody" style="display:flex;flex-direction:column;gap:6px">loading...</div>',true);
+  const {data,error}=await sb.from('messages').select('*').ilike('content','%@'+me.username+'%').eq('deleted',false).order('id',{ascending:false}).limit(50);
+  if(error)return $('mbody').textContent=error.message;for(const m of data)await ensureProfile(m.user_id);
+  $('mbody').innerHTML=data.map(brief).join('')||'<div class="small">nobody has mentioned you yet</div>';return}
  if(kind==='pins'){modal('<h1>PINNED MESSAGES</h1><div id="mbody" class="row" style="flex-direction:column;flex-wrap:nowrap"></div>',true);
   $('mbody').innerHTML=pins.slice().reverse().map(brief).join('')||'<div class="small">nothing pinned yet</div>'}
  if(kind==='members'){modal('<h1>MEMBERS</h1><input id="mq" placeholder="search members"><div id="mbody" style="display:flex;flex-direction:column;gap:6px"></div>',true);
@@ -468,7 +500,7 @@ async function menu(kind){
    +others.map(f=>`<div class="item">📎 <a href="${esc(safeUrl(f.url))}" target="_blank" rel="noopener" download="${esc(f.name)}" style="color:#fff">${esc(f.name)}</a> <span class="small">${(f.size/1024).toFixed(1)} KB</span></div>`).join('')
    ||(!imgs.length?'<div class="small">no files shared yet</div>':'')}
  if(kind==='about'){modal(`<h1>RULES &amp; HELP</h1><div style="font-size:13px;display:flex;flex-direction:column;gap:8px">
-  <div>1. Be kind. No harassment, hate or spam.</div><div>2. Have common sense.</div><div>3. Don't share other people's private info.</div><div>4. dont make pointless dramas and think its gonna be okay</div><div>5. if youre affiliated with malicious intent or youre a fucking skid/larp get out this site isnt for you</div>
+  <div>1. Be kind. No harassment, hate or spam.</div><div>2. No illegal or explicit content.</div><div>3. Don't share other people's private info.</div>
   <div>See something bad? Tap <b>⚑ report</b> under the message and moderators will review it.</div>
   <div>Moderators can warn, mute, or ban people who break the rules.</div>
   <div class="small">You are signed in as @${esc(me.username)} (${esc(me.role)}).</div></div>`)}
@@ -516,6 +548,93 @@ function notifyNew(m){if(m.user_id===me.id||prefs.blocked.includes(m.user_id))re
  if(document.hidden){unread++;document.title='('+unread+') katies nightmare.';
   if(prefs.desktopNotif&&'Notification' in window&&Notification.permission==='granted'){const u=profiles[m.user_id]||{};try{new Notification(u.display_name||'new message',{body:(m.content||'sent a file').slice(0,120),icon:'icons/icon-192.png',tag:'kn'})}catch(e){}}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){unread=0;document.title='katies nightmare.'}});
+/* ---------- replies & mentions ---------- */
+let replyTo=null,replyCache={},nameIdx=null,nameIdxN=-1;
+function renderText(t){const n=Object.keys(profiles).length;if(n!==nameIdxN){nameIdx={};Object.values(profiles).forEach(u=>nameIdx[u.username]=u);nameIdxN=n}
+ return esc(t).replace(/@([a-z0-9_]{3,20})\b/gi,(m,k)=>{const u=nameIdx[k.toLowerCase()];return u?`<span class="mt" data-user="${esc(u.id)}">@${esc(u.username)}</span>`:m})}
+function quoteHTML(m){if(!m.reply_to)return'';const q=msgs.find(x=>x.id===m.reply_to)||replyCache[m.reply_to];
+ if(!q)return `<div class="quote" data-act="jumpq" data-id="${m.reply_to}">↩ original message</div>`;
+ const u=profiles[q.user_id]||{};return `<div class="quote" data-act="jumpq" data-id="${q.id}">↩ ${esc(u.display_name||'')}: ${q.deleted?'<i>deleted message</i>':esc((q.content||'(attachment)').slice(0,80))}</div>`}
+async function loadQuotes(list){const need=[...new Set(list.filter(m=>m.reply_to&&!msgs.find(x=>x.id===m.reply_to)&&!replyCache[m.reply_to]).map(m=>m.reply_to))];if(!need.length)return;
+ const {data}=await sb.from('messages').select('id,user_id,content,deleted').in('id',need);for(const q of data||[]){replyCache[q.id]=q;await ensureProfile(q.user_id)}renderMsgs(true)}
+function setReply(m){replyTo=m;renderReplyBar();$('txt').focus()}
+function renderReplyBar(){const b=$('replybar');if(!replyTo){b.style.display='none';return}const u=profiles[replyTo.user_id]||{};b.style.display='flex';
+ b.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">↩ replying to <b>${esc(u.display_name||'')}</b>: ${esc((replyTo.content||'(attachment)').slice(0,80))}</span><button class="sm" id="cancelReply">✕</button>`;
+ $('cancelReply').onclick=()=>{replyTo=null;renderReplyBar()}}
+function jumpTo(id){const el=document.getElementById(id);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)}else note('That message is not loaded. Scroll up and tap "load older messages".')}
+function attachMention(inp,pop){
+ const hide=()=>{pop.style.display='none';pop.innerHTML=''};
+ const pick=un=>{const c=pop._ctx;if(!c)return;inp.value=inp.value.slice(0,c.start)+'@'+un+' '+inp.value.slice(c.end);hide();inp.focus();const np=c.start+un.length+2;inp.setSelectionRange(np,np)};
+ inp.addEventListener('input',()=>{const pos=inp.selectionStart,before=inp.value.slice(0,pos),m=before.match(/(^|\s)@([a-z0-9_]{0,20})$/i);if(!m)return hide();
+  const q=m[2].toLowerCase(),on=new Set(onlineIds);
+  const list=Object.values(profiles).filter(u=>!u.banned&&(u.username.startsWith(q)||u.display_name.toLowerCase().startsWith(q))).sort((a,b)=>on.has(b.id)-on.has(a.id)).slice(0,6);
+  if(!list.length)return hide();
+  pop.innerHTML=list.map(u=>`<div data-un="${esc(u.username)}"><img class="av s" src="${esc(av(u))}"><span>${esc(u.display_name)} <span class="small">@${esc(u.username)}</span></span></div>`).join('');
+  pop.style.display='block';pop._ctx={start:pos-m[2].length-1,end:pos}});
+ pop.addEventListener('pointerdown',e=>{const d=e.target.closest('[data-un]');if(!d)return;e.preventDefault();pick(d.dataset.un)});
+ inp.addEventListener('keydown',e=>{if(e.key==='Tab'&&pop.style.display==='block'){const f=pop.querySelector('[data-un]');if(f){e.preventDefault();pick(f.dataset.un)}}},true);
+ inp.addEventListener('blur',()=>setTimeout(hide,200))}
+attachMention($('txt'),$('mpop'));
+
+/* ---------- direct messages ---------- */
+let dms=[],dmOpen=false,dmView={mode:'list'},dmReply=null;
+const other=d=>d.sender_id===me.id?d.recipient_id:d.sender_id;
+async function loadDMs(){const {data}=await sb.from('direct_messages').select('*').order('id',{ascending:false}).limit(500);dms=(data||[]).reverse();
+ for(const d of dms)await ensureProfile(other(d));updateDmBadge()}
+function updateDmBadge(){const n=dms.filter(d=>d.recipient_id===me.id&&!d.read_at&&!d.deleted).length;$('dmBadge').textContent=n?'('+n+')':'';$('bb').textContent=n?' ('+n+')':''}
+function upsertDM(d){const i=dms.findIndex(x=>x.id===d.id);if(i>=0)dms[i]=d;else{dms.push(d);dms.sort((a,b)=>a.id-b.id)}updateDmBadge();renderDM()}
+async function fetchDM(id){const {data}=await sb.from('direct_messages').select('*').eq('id',id).single();if(data)upsertDM(data)}
+async function markRead(w){if(!dms.some(d=>d.sender_id===w&&d.recipient_id===me.id&&!d.read_at))return;
+ const {error}=await sb.rpc('mark_dm_read',{p_with:w});if(error)return;const now=new Date().toISOString();dms.forEach(d=>{if(d.sender_id===w&&d.recipient_id===me.id&&!d.read_at)d.read_at=now});updateDmBadge();renderDM()}
+function notifyDM(d){if(prefs.blocked.includes(d.sender_id))return;if(prefs.sound)beep();
+ if(document.hidden){unread++;document.title='('+unread+') katies nightmare.';
+  if(prefs.desktopNotif&&'Notification' in window&&Notification.permission==='granted'){const u=profiles[d.sender_id]||{};try{new Notification('✉ '+(u.display_name||'private message'),{body:(d.content||'sent a file').slice(0,120),icon:'icons/icon-192.png',tag:'kn-dm'})}catch(e){}}}}
+function openDMList(){dmOpen=true;dmView={mode:'list'};dmReply=null;modal('<div id="dmwrap"></div>',true);renderDM()}
+function openDM(id){dmOpen=true;dmView={mode:'thread',with:id};dmReply=null;modal('<div id="dmwrap"></div>',true);renderDM();markRead(id)}
+function convoRow(u,snip,unread){return `<div class="item" style="flex-direction:row;align-items:center;gap:10px;cursor:pointer" data-act="dmopen" data-u="${esc(u.id)}"><img class="av" src="${esc(av(u))}"><span style="flex:1;min-width:0"><b>${esc(u.display_name)}</b> <span class="small">@${esc(u.username)}</span><div class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(snip)}</div></span>${unread?`<span class="badge">${unread}</span>`:''}</div>`}
+function dmBubble(d){const mine=d.sender_id===me.id,u=profiles[d.sender_id]||{display_name:'unknown'};const q=d.reply_to?dms.find(x=>x.id===d.reply_to):null;
+ const quote=d.reply_to?`<div class="quote" data-act="dmjump" data-id="${d.reply_to}">↩ ${q?esc((profiles[q.sender_id]||{}).display_name||'')+': '+(q.deleted?'deleted message':esc((q.content||'(attachment)').slice(0,80))):'original message'}</div>`:'';
+ const body=d.deleted?'<div class="del">message deleted</div>':(d.content?`<div>${renderText(d.content)}</div>`:'')+(d.files||[]).map(fileHTML).join('');
+ const acts=d.deleted?'':`<button class="sm" data-act="dmreply" data-id="${d.id}">↩ reply</button>`+(mine?`<button class="sm" data-act="dmdel" data-id="${d.id}">🗑 delete</button>`:`<button class="sm" data-act="dmreport" data-id="${d.id}">⚑ report</button>`);
+ return `<div id="dm-${d.id}" class="m${mine?' mine':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n">${esc(u.display_name)} · ${fmt(d.created_at)}${mine&&d.read_at&&!d.deleted?' · seen':''}</div>${quote}${body}<div class="acts">${acts}</div></div></div>`}
+function renderDMReply(){const b=$('dmreplybar');if(!b)return;if(!dmReply){b.style.display='none';return}const u=profiles[dmReply.sender_id]||{};b.style.display='flex';
+ b.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">↩ replying to <b>${esc(u.display_name||'')}</b>: ${esc((dmReply.content||'(attachment)').slice(0,80))}</span><button class="sm" data-act="dmcancelreply">✕</button>`}
+function renderDM(){const w=$('dmwrap');if(!w||!dmOpen)return;
+ if(dmView.mode==='list'){
+  if(w.dataset.mode!=='list'){w.dataset.mode='list';w.dataset.with='';
+   w.innerHTML='<h1>MESSAGES</h1><div class="small">Private messages are only visible to you and the other person. Moderators can see a message only if it is reported.</div><input id="dmq" placeholder="find someone to message..." autocomplete="off"><div id="dmres" style="display:flex;flex-direction:column;gap:6px"></div><div class="small">// conversations</div><div id="dmlist" style="display:flex;flex-direction:column;gap:6px;overflow:auto"></div>';
+   $('dmq').oninput=()=>{const q=$('dmq').value.toLowerCase().trim();$('dmres').innerHTML=q?Object.values(profiles).filter(u=>u.id!==me.id&&!u.banned&&(u.username.includes(q)||u.display_name.toLowerCase().includes(q))).slice(0,6).map(u=>convoRow(u,'start a conversation',0)).join('')||'<div class="small">no one found</div>':''}}
+  const map=new Map();dms.forEach(d=>{const o=other(d);const c=map.get(o)||{o,last:null,unread:0};c.last=d;if(d.recipient_id===me.id&&!d.read_at&&!d.deleted)c.unread++;map.set(o,c)});
+  $('dmlist').innerHTML=[...map.values()].sort((a,b)=>b.last.id-a.last.id).map(c=>{const u=profiles[c.o];if(!u)return'';const l=c.last;
+   return convoRow(u,l.deleted?'deleted message':(l.sender_id===me.id?'you: ':'')+(l.content||'(attachment)').slice(0,60),c.unread)}).join('')||'<div class="small">no conversations yet</div>';
+  return}
+ const wid=dmView.with,u=profiles[wid]||{display_name:'unknown',username:''};
+ if(w.dataset.mode!=='thread'||w.dataset.with!==wid){w.dataset.mode='thread';w.dataset.with=wid;
+  w.innerHTML=`<div class="row" style="align-items:center;flex-wrap:nowrap"><button data-act="dmback">←</button><img class="av s" src="${esc(av(u))}"><b>${esc(u.display_name)}</b><span class="small">@${esc(u.username)}</span></div>
+  <div id="dmmsgs" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0"></div>
+  <div id="dmreplybar" class="rbar" style="padding:6px 0;border:none"></div>
+  <form id="dmForm" style="position:relative;padding:0;border:none"><div class="pop" id="dpop" style="left:0"></div><button type="button" data-act="dmattach">＋</button><input id="dmTxt" placeholder="private message..." autocomplete="off" maxlength="2000"><button>send</button></form><input type="file" id="dmFile" hidden multiple>`;
+  attachMention($('dmTxt'),$('dpop'));renderDMReply();
+  $('dmFile').onchange=async e=>{const fl=[...e.target.files];e.target.value='';const out=await uploadFiles(fl);if(!out.length)return;
+   const id=await rpc('send_dm',{p_to:dmView.with,p_content:$('dmTxt').value.trim(),p_files:out,p_reply_to:dmReply?dmReply.id:null});
+   if(id){$('dmTxt').value='';dmReply=null;renderDMReply();note('sent',1500);await fetchDM(id)}}}
+ const box=$('dmmsgs'),stick=box.scrollHeight-box.scrollTop-box.clientHeight<90||!box.children.length;
+ box.innerHTML=dms.filter(d=>other(d)===wid).map(dmBubble).join('')||'<div class="small">say hi 👋</div>';if(stick)box.scrollTop=box.scrollHeight}
+$('card').addEventListener('submit',async e=>{if(e.target.id!=='dmForm')return;e.preventDefault();const t=$('dmTxt').value.trim();if(!t)return;
+ const id=await rpc('send_dm',{p_to:dmView.with,p_content:t,p_files:[],p_reply_to:dmReply?dmReply.id:null});
+ if(id){$('dmTxt').value='';dmReply=null;renderDMReply();await fetchDM(id)}});
+async function uploadFiles(fl){const out=[];note('uploading...',60000);
+ for(const f of fl.slice(0,10)){if(f.size>10*1024*1024){note(f.name+' is over 10 MB');continue}
+  const safe=f.name.replace(/[^\w.\-]/g,'_').slice(-80);const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
+  const {error}=await sb.storage.from('uploads').upload(path,f,{contentType:f.type||'application/octet-stream'});if(error){note('upload failed: '+error.message);continue}
+  out.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,url:sb.storage.from('uploads').getPublicUrl(path).data.publicUrl})}
+ if(out.length)note('sent',1200);return out}
+async function dmReportsSection(body){const {data}=await sb.from('dm_reports').select('*').eq('status','open').order('created_at',{ascending:false}).limit(50);
+ if(!data||!data.length)return;for(const r of data){await ensureProfile(r.sender_id);await ensureProfile(r.reporter_id)}
+ body.insertAdjacentHTML('beforeend','<div class="small" style="margin-top:10px">// reported private messages</div>'+data.map(r=>`<div class="item"><div class="small">${fmt(r.created_at)} · reported by ${pname(r.reporter_id)}</div><div>reason: ${esc(r.reason||'(none)')}</div>
+  <div style="border-left:3px solid #555;padding-left:8px">${pname(r.sender_id)}: ${esc(r.content||'(attachment)')}</div>
+  <div class="row"><button data-act="drres" data-r="${r.id}">resolve</button><button data-act="drdis" data-r="${r.id}">dismiss</button><button data-act="ruser" data-u="${esc(r.sender_id)}">user</button></div></div>`).join(''))}
+
 applyPrefs();
 
 start();

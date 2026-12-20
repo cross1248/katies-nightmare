@@ -25,10 +25,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--dim:#888;--line:#333}
 html,body{height:100%;overscroll-behavior:none}
-body{font-family:"Courier New",monospace;color:#fff;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overflow:hidden;background:var(--bg) url(bg.jpg) center/cover fixed}
-body::before{content:"";position:fixed;inset:0;background:var(--scrim,rgba(0,0,0,.74));z-index:0}
+body{font-family:"Courier New",monospace;color:#fff;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overflow:hidden;background:var(--bg)}
+#bg{position:fixed;inset:0;z-index:0;background:var(--bg) url(bg.jpg) center/cover no-repeat;transform:translateZ(0)}
+#bg::after{content:"";position:absolute;inset:0;background:var(--scrim,rgba(0,0,0,.74))}
 .screen{display:none;position:relative;z-index:1}.screen.on{display:flex}
-h1{font-size:15px;letter-spacing:2px;text-shadow:0 0 8px #fff}
+h1{font-size:15px;letter-spacing:2px;}
 button{font:inherit;background:var(--bg);color:#fff;border:1px solid #fff;padding:7px 12px;cursor:pointer}
 button:hover:not(:disabled){background:#fff;color:#000}button:disabled{opacity:.35;cursor:not-allowed}
 button.sm{padding:2px 7px;font-size:11px;border-color:#555}
@@ -43,7 +44,7 @@ input[type=checkbox]{width:auto}
 .err{color:#fff;font-size:12px;border-left:3px solid #fff;padding-left:8px;min-height:0}
 .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222;border:1px solid #fff;flex:none}
 .av.xl{width:84px;height:84px}.av.s{width:24px;height:24px}
-#app{height:100vh;height:100dvh;max-width:1150px;margin:auto;border:1px solid var(--line);background:var(--panel,rgba(0,0,0,.55));backdrop-filter:blur(3px);width:100%}
+#app{height:100vh;height:100dvh;max-width:1150px;margin:auto;border:1px solid var(--line);background:var(--panel,rgba(0,0,0,.55));width:100%}
 aside{width:250px;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
 .me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);cursor:pointer}.me:hover{border-color:#fff}
 #people{overflow:auto;flex:1;min-height:0}
@@ -55,7 +56,7 @@ main{flex:1;display:flex;flex-direction:column;min-width:0}
 #burger{display:none}
 #pin{padding:6px 14px;border-bottom:1px solid var(--line);font-size:12px;display:none;background:rgba(255,255,255,.07)}
 #msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.m{display:flex;gap:10px;max-width:82%}.m.mine{align-self:flex-end;flex-direction:row-reverse}
+.m{display:flex;gap:10px;max-width:82%;content-visibility:auto;contain-intrinsic-size:auto 70px}.m.mine{align-self:flex-end;flex-direction:row-reverse}
 .b{border:1px solid var(--line);padding:8px 12px;background:var(--bubble,rgba(0,0,0,.6));font-size:var(--fs,15px);min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
 .mine .b{background:#fff;color:#000}
 .n{font-size:11px;color:var(--dim);margin-bottom:3px}.mine .n{color:#444}
@@ -88,6 +89,8 @@ img.up.blur{filter:blur(16px);cursor:pointer}
 .mine .quote{border-color:#444}
 .mt{font-weight:bold;text-decoration:underline;cursor:pointer}
 #dmwrap{display:flex;flex-direction:column;gap:10px;height:70vh;height:70dvh;min-height:320px}
+.lite *{box-shadow:none!important;text-shadow:none!important;transition:none!important;animation:none!important}
+#msgs{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4}
 #mtitle{display:none;font-size:13px;letter-spacing:2px}
 @media(max-width:760px){
@@ -96,7 +99,7 @@ img.up.blur{filter:blur(16px);cursor:pointer}
  aside.open{transform:none}
  aside.open ~ #scrim,#scrim.on{display:block}
  #burger{display:block;font-size:18px;padding:6px 12px}
- #mtitle{display:inline;text-shadow:0 0 8px #fff}
+ #mtitle{display:inline;}
  #top{padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}
  #msgs{padding:10px;gap:10px}
  .m{max-width:94%}
@@ -118,6 +121,7 @@ img.up.blur{filter:blur(16px);cursor:pointer}
  #online div,#offline div{padding:4px 0}
 }
 </style></head><body>
+<div id="bg"></div>
 <div id="note"></div>
 
 <section id="setup" class="screen center"><div class="card"><h1>SETUP NEEDED</h1><div class="small">Open index.html and fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script. See README.md.</div></div></section>
@@ -264,28 +268,39 @@ async function ensureProfile(id){if(profiles[id])return;const {data}=await sb.fr
 function renderMe(){$('meAv').src=av(me);$('meName').textContent=me.display_name;$('meUser').textContent='@'+me.username+(isMod(me)?' · '+me.role:'');$('modBtn').style.display=isMod(me)?'block':'none'}
 function renderAll(){renderMsgs(false);renderOnline();updateComposer()}
 function personRow(u,id){return `<div data-user="${esc(id)}"><img class="av s" src="${esc(av(u))}"><span>${esc(u.display_name)}${isMod(u)?' <span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''}${id===me.id?' (you)':''}</span></div>`}
-function renderOnline(){const on=new Set(onlineIds);on.add(me.id);
+let roQ=false;function renderOnline(){if(roQ)return;roQ=true;requestAnimationFrame(()=>{roQ=false;renderOnlineNow()})}
+function renderOnlineNow(){const on=new Set(onlineIds);on.add(me.id);
  const ol=[...on].map(id=>profiles[id]).filter(Boolean);
  const off=Object.values(profiles).filter(u=>!on.has(u.id)&&!u.banned).sort((a,b)=>(isMod(b)-isMod(a))||a.display_name.localeCompare(b.display_name));
  $('cnt').textContent='('+ol.length+')';$('offCnt').textContent='('+off.length+')';
  $('online').innerHTML=ol.map(u=>personRow(u,u.id)).join('');
  $('offline').innerHTML=off.slice(0,80).map(u=>personRow(u,u.id)).join('')+(off.length>80?'<div class="small">+'+(off.length-80)+' more in members</div>':'')}
 function fileHTML(f){const u=esc(safeUrl(f.url));const t=f.type||'';
- if(/^image\/(png|jpe?g|gif|webp)$/.test(t))return prefs.inlineImages?`<a href="${u}" target="_blank" rel="noopener"><img class="up${prefs.blurImages?' blur':''}" src="${u}" alt=""></a>`:`<div>🖼 <a href="${u}" target="_blank" rel="noopener">${esc(f.name)}</a></div>`;
+ if(/^image\/(png|jpe?g|gif|webp)$/.test(t))return prefs.inlineImages?`<a href="${u}" target="_blank" rel="noopener"><img class="up${prefs.blurImages?' blur':''}" loading="lazy" decoding="async" src="${u}" alt=""></a>`:`<div>🖼 <a href="${u}" target="_blank" rel="noopener">${esc(f.name)}</a></div>`;
  if(t.startsWith('audio/'))return `<audio controls src="${u}"></audio>`;
  if(t.startsWith('video/'))return `<video class="up" controls src="${u}"></video>`;
  return `<div>📎 <a href="${u}" target="_blank" rel="noopener" download="${esc(f.name)}">${esc(f.name)}</a> <span class="small">(${(f.size/1024).toFixed(1)} KB)</span></div>`}
-function renderMsgs(keep){const box=$('msgs');const stick=!keep||box.scrollHeight-box.scrollTop-box.clientHeight<90;const prev=box.scrollTop;
- let h=hasMore?'<button class="sm" data-act="older">load older messages</button>':'';
- msgs.forEach(m=>{if(prefs.blocked.includes(m.user_id))return;const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
-  const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${renderText(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
-  let acts='';
-  if(!m.deleted){
-   acts+=`<button class="sm" data-act="reply" data-id="${m.id}">↩ reply</button>`;if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
-   if(mine||canMod(u))acts+=`<button class="sm" data-act="del" data-id="${m.id}">🗑 delete</button>`;
-   if(isMod(me))acts+=`<button class="sm" data-act="pin" data-id="${m.id}">${m.pinned?'unpin':'📌 pin'}</button>`}
-  h+=`<div id="msg-${m.id}" class="m${mine?' mine':''}${mentions(m)?' ment':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${quoteHTML(m)}${body}<div class="acts">${acts}</div></div></div>`});
- box.innerHTML=h;box.scrollTop=stick?box.scrollHeight:prev;
+const msgEls=new Map(),tpl=document.createElement('template');
+function msgHTML(m){const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
+ const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${renderText(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
+ let acts='';
+ if(!m.deleted){
+  acts+=`<button class="sm" data-act="reply" data-id="${m.id}">↩ reply</button>`;if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
+  if(mine||canMod(u))acts+=`<button class="sm" data-act="del" data-id="${m.id}">🗑 delete</button>`;
+  if(isMod(me))acts+=`<button class="sm" data-act="pin" data-id="${m.id}">${m.pinned?'unpin':'📌 pin'}</button>`}
+ return `<div id="msg-${m.id}" class="m${mine?' mine':''}${mentions(m)?' ment':''}"><img class="av" decoding="async" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${quoteHTML(m)}${body}<div class="acts">${acts}</div></div></div>`}
+let rmQ=false,rmKeep=true;
+function renderMsgs(keep){rmKeep=rmKeep&&keep!==false;if(rmQ)return;rmQ=true;requestAnimationFrame(()=>{rmQ=false;const k=rmKeep;rmKeep=true;renderMsgsNow(k)})}
+function renderMsgsNow(keep){const box=$('msgs');const stick=!keep||box.scrollHeight-box.scrollTop-box.clientHeight<90;const prev=box.scrollTop;
+ let ob=$('olderBtn');
+ if(hasMore&&!ob){ob=document.createElement('button');ob.id='olderBtn';ob.className='sm';ob.dataset.act='older';ob.textContent='load older messages';box.prepend(ob)}else if(!hasMore&&ob){ob.remove();ob=null}
+ let cursor=ob?ob.nextSibling:box.firstChild;const seen=new Set();
+ for(const m of msgs){if(prefs.blocked.includes(m.user_id))continue;
+  const html=msgHTML(m);let el=msgEls.get(m.id);
+  if(!el||el._sig!==html){tpl.innerHTML=html;const n=tpl.content.firstElementChild;n._sig=html;if(el){if(el===cursor)cursor=el.nextSibling;el.replaceWith(n)}el=n;msgEls.set(m.id,el)}
+  seen.add(m.id);if(el===cursor)cursor=cursor.nextSibling;else box.insertBefore(el,cursor)}
+ for(const [id,el] of msgEls)if(!seen.has(id)){el.remove();msgEls.delete(id)}
+ box.scrollTop=stick?box.scrollHeight:prev;
  const pb=$('pin');if(pins.length){const p=pins[pins.length-1],u=profiles[p.user_id]||{};pb.style.display='block';pb.innerHTML=`📌 <b>${esc(u.display_name||'')}</b>: ${esc((p.content||'(attachment)').slice(0,160))}${pins.length>1?' <span class="small">(+'+(pins.length-1)+' more)</span>':''}`}else pb.style.display='none'}
 function upsertMsg(m){const i=msgs.findIndex(x=>x.id===m.id);if(i>=0)msgs[i]=m;else{msgs.push(m);msgs.sort((a,b)=>a.id-b.id)}
  pins=pins.filter(x=>x.id!==m.id);if(m.pinned&&!m.deleted)pins.push(m);pins.sort((a,b)=>a.id-b.id);renderMsgs(true);loadQuotes([m])}
@@ -336,7 +351,7 @@ $('burger').onclick=()=>{const o=$('side').classList.toggle('open');$('scrim').c
 $('scrim').onclick=closeDrawer;
 $('side').addEventListener('click',e=>{if(e.target.closest('#meBtn,#modBtn,[data-menu],#online [data-user],#offline [data-user]'))closeDrawer()});
 $('txt').addEventListener('focus',()=>setTimeout(()=>{$('msgs').scrollTop=$('msgs').scrollHeight},300));
-if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('msgs').scrollTop=$('msgs').scrollHeight});
+if(window.visualViewport){let vq=false;visualViewport.addEventListener('resize',()=>{if(vq)return;vq=true;requestAnimationFrame(()=>{vq=false;$('msgs').scrollTop=$('msgs').scrollHeight})})}
 
 /* ---------- user card ---------- */
 async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)return;
@@ -422,7 +437,7 @@ function settingsTab(t){document.querySelectorAll('[id^=st_]').forEach(b=>b.clas
   +sel('font','text size',[['small','small'],['normal','normal'],['large','large']])
   +tog('bgImage','show background collage')
   +`<label class="opt" style="align-items:center"><span>background darkness</span><input type="range" min="40" max="95" step="5" data-pref="bgDim" value="${prefs.bgDim}" style="flex:1"></label>`
-  +tog('compact','compact messages','smaller spacing and avatars')+tog('reduceMotion','reduce motion')
+  +tog('lite','performance mode','turns off the background, glow and animations for smoother scrolling')+tog('compact','compact messages','smaller spacing and avatars')+tog('reduceMotion','reduce motion')
   +'<div class="small">Appearance settings are saved on this device.</div>'}
  if(t==='chat'){b.innerHTML=tog('enterSend','press Enter to send','turn off to send only with the button')
   +tog('hour24','24-hour clock')+tog('inlineImages','show images in chat','off = images appear as links')
@@ -521,15 +536,15 @@ async function runSearch(){const q=$('sq').value.trim();if(!q)return;$('mbody').
 /* ---------- preferences ---------- */
 const THEMES={black:{'--bg':'#000','--panel':'rgba(0,0,0,.55)','--card':'rgba(0,0,0,.92)','--bubble':'rgba(0,0,0,.6)','--line':'#333','--dim':'#888',rgb:'0,0,0',meta:'#000000'},
  gray:{'--bg':'#1c1c1c','--panel':'rgba(38,38,38,.72)','--card':'rgba(38,38,38,.97)','--bubble':'rgba(64,64,64,.75)','--line':'#5a5a5a','--dim':'#b0b0b0',rgb:'24,24,24',meta:'#1c1c1c'}};
-const DEFAULTS={theme:'black',font:'normal',bgImage:true,bgDim:74,compact:false,reduceMotion:false,enterSend:true,hour24:false,inlineImages:true,blurImages:false,sound:true,desktopNotif:false,mentionsOnly:false,blocked:[]};
+const DEFAULTS={theme:'black',font:'normal',bgImage:true,bgDim:74,compact:false,reduceMotion:false,lite:(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=2,enterSend:true,hour24:false,inlineImages:true,blurImages:false,sound:true,desktopNotif:false,mentionsOnly:false,blocked:[]};
 let prefs={...DEFAULTS,...(()=>{try{return JSON.parse(localStorage.getItem('kn_prefs')||'{}')}catch(e){return{}}})()};
 const savePrefs=()=>localStorage.setItem('kn_prefs',JSON.stringify(prefs));
 function applyPrefs(){const r=document.documentElement.style,t=THEMES[prefs.theme]||THEMES.black;
  Object.entries(t).forEach(([k,v])=>{if(k.startsWith('--'))r.setProperty(k,v)});
  r.setProperty('--scrim','rgba('+t.rgb+','+(prefs.bgDim/100)+')');
  r.setProperty('--fs',{small:'13px',normal:'15px',large:'18px'}[prefs.font]||'15px');
- document.body.style.backgroundImage=prefs.bgImage?'url(bg.jpg)':'none';
- document.body.classList.toggle('compact',!!prefs.compact);document.body.classList.toggle('nomotion',!!prefs.reduceMotion);
+ $('bg').style.display=(prefs.bgImage&&!prefs.lite)?'block':'none';document.body.classList.toggle('lite',!!prefs.lite);
+ document.body.classList.toggle('compact',!!prefs.compact);document.body.classList.toggle('nomotion',!!(prefs.reduceMotion||prefs.lite));
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.meta}
 async function setPref(el){const k=el.dataset.pref;let v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;
  if(k==='desktopNotif'&&v){if(!('Notification' in window)){note('Notifications are not supported on this browser');el.checked=false;return}
@@ -599,7 +614,8 @@ function dmBubble(d){const mine=d.sender_id===me.id,u=profiles[d.sender_id]||{di
  return `<div id="dm-${d.id}" class="m${mine?' mine':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n">${esc(u.display_name)} · ${fmt(d.created_at)}${mine&&d.read_at&&!d.deleted?' · seen':''}</div>${quote}${body}<div class="acts">${acts}</div></div></div>`}
 function renderDMReply(){const b=$('dmreplybar');if(!b)return;if(!dmReply){b.style.display='none';return}const u=profiles[dmReply.sender_id]||{};b.style.display='flex';
  b.innerHTML=`<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">↩ replying to <b>${esc(u.display_name||'')}</b>: ${esc((dmReply.content||'(attachment)').slice(0,80))}</span><button class="sm" data-act="dmcancelreply">✕</button>`}
-function renderDM(){const w=$('dmwrap');if(!w||!dmOpen)return;
+let rdQ=false;function renderDM(){if(rdQ)return;rdQ=true;requestAnimationFrame(()=>{rdQ=false;renderDMNow()})}
+function renderDMNow(){const w=$('dmwrap');if(!w||!dmOpen)return;
  if(dmView.mode==='list'){
   if(w.dataset.mode!=='list'){w.dataset.mode='list';w.dataset.with='';
    w.innerHTML='<h1>MESSAGES</h1><div class="small">Private messages are only visible to you and the other person. Moderators can see a message only if it is reported.</div><input id="dmq" placeholder="find someone to message..." autocomplete="off"><div id="dmres" style="display:flex;flex-direction:column;gap:6px"></div><div class="small">// conversations</div><div id="dmlist" style="display:flex;flex-direction:column;gap:6px;overflow:auto"></div>';

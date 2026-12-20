@@ -1,4 +1,4 @@
-# sleep late. - public chat on GitHub Pages
+# katies nightmare. - a hangout website made by katie herself
 
 GitHub Pages serves the page. Supabase (free tier available) provides accounts, database, realtime, and file storage.
 

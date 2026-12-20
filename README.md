@@ -1,4 +1,4 @@
-# katies nightmare. - a hangout website made by katie herself
+# katies nightmare. - public chat on GitHub Pages
 
 GitHub Pages serves the page. Supabase (free tier available) provides accounts, database, realtime, and file storage.
 

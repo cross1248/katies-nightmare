@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Katies Nightmare [乱]</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/png" href="imgs/siteprofile.png">
 <!-- Link preview (Discord, Twitter, etc.) -->
 <meta name="theme-color" content="#808080">
@@ -12,13 +11,14 @@
 <meta property="og:title" content="&#10013; TALK TO KATIE AND OTHERS">
 <meta property="og:description" content="A site to talk. |&#10;&#10;Socials: (tiktok - reallocalkatie_alt) (youtube - localkatie).">
 <!-- Optional: full https URLs only, hosted images are required for previews -->
-<!-- <meta property="og:image" content="https://zynix-download.vercel.app/imgs/siteprofile.png"> -->
-<!-- <meta property="og:url" content="https://zynix-download.vercel.app/"> -->
+<meta property="og:image" content="https://cross1248.github.io/katies-nightmare/imgs/siteprofile.png">
+<meta property="og:url" content="https://cross1248.github.io/katies-nightmare/">
 <meta name="twitter:card" content="summary">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--dim:#888;--line:#333}
-body{font-family:"Courier New",monospace;color:#fff;height:100vh;overflow:hidden;background:#000 url(bg.jpg) center/cover fixed}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:"Courier New",monospace;color:#fff;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;overflow:hidden;background:#000 url(bg.jpg) center/cover fixed}
 body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:0}
 .screen{display:none;position:relative;z-index:1}.screen.on{display:flex}
 h1{font-size:18px;letter-spacing:3px;text-shadow:0 0 8px #fff}
@@ -29,14 +29,14 @@ input,textarea{font:inherit;background:#000;color:#fff;border:1px solid var(--li
 input:focus,textarea:focus{outline:none;border-color:#fff}
 input[type=checkbox]{width:auto}
 .small{font-size:11px;color:var(--dim)}
-.center{align-items:center;justify-content:center;height:100vh}
+.center{align-items:center;justify-content:center;height:100vh;height:100dvh}
 .card{background:rgba(0,0,0,.92);border:1px solid #fff;padding:24px;width:360px;max-width:94vw;display:flex;flex-direction:column;gap:12px;position:relative}
 .card.wide{width:720px;max-height:88vh;overflow:auto}
 .tabs{display:flex;gap:6px}.tabs button.on{background:#fff;color:#000}
 .err{color:#fff;font-size:12px;border-left:3px solid #fff;padding-left:8px;min-height:0}
 .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222;border:1px solid #fff;flex:none;filter:grayscale(1)}
 .av.xl{width:84px;height:84px}.av.s{width:24px;height:24px}
-#app{height:100vh;max-width:1150px;margin:auto;border:1px solid var(--line);background:rgba(0,0,0,.55);backdrop-filter:blur(3px);width:100%}
+#app{height:100vh;height:100dvh;max-width:1150px;margin:auto;border:1px solid var(--line);background:rgba(0,0,0,.55);backdrop-filter:blur(3px);width:100%}
 aside{width:250px;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
 .me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);cursor:pointer}.me:hover{border-color:#fff}
 #online{overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -62,7 +62,35 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .x{position:absolute;top:8px;right:8px;padding:1px 7px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .item{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
-@media(max-width:760px){aside{display:none;position:absolute;z-index:5;height:100%;background:#000}aside.open{display:flex}#burger{display:block}}
+#scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:4}
+#mtitle{display:none;font-size:15px;letter-spacing:3px}
+@media(max-width:760px){
+ #app{border:none;position:relative}
+ aside{position:fixed;left:0;top:0;bottom:0;width:80vw;max-width:300px;z-index:5;background:#000;transform:translateX(-105%);transition:transform .2s;display:flex;padding-top:calc(14px + env(safe-area-inset-top));overflow:auto}
+ aside.open{transform:none}
+ aside.open ~ #scrim,#scrim.on{display:block}
+ #burger{display:block;font-size:18px;padding:6px 12px}
+ #mtitle{display:inline;text-shadow:0 0 8px #fff}
+ #top{padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}
+ #msgs{padding:10px;gap:10px}
+ .m{max-width:94%}
+ .b{padding:7px 10px}
+ img.up,video.up{max-width:100%;max-height:220px}
+ .b audio{max-width:100%}
+ .acts{opacity:1;flex-wrap:wrap}
+ button.sm{padding:6px 10px;font-size:12px}
+ button{padding:10px 14px}
+ input,textarea{font-size:16px;padding:11px}
+ form{padding:8px 10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:6px}
+ #pin{padding:6px 10px}
+ .card,.card.wide{width:94vw;max-height:92vh;max-height:92dvh;overflow:auto;padding:18px}
+ #modal{align-items:flex-end;padding-bottom:0}
+ .card,.card.wide{max-width:100vw}
+ .tabs{flex-wrap:wrap}
+ .item{padding:8px}
+ #note{width:92vw;text-align:center}
+ #online div{padding:4px 0}
+}
 </style></head><body>
 <div id="note"></div>
 
@@ -87,14 +115,15 @@ form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
  <button id="modBtn" style="display:none">🛡 moderation <span id="repCnt"></span></button>
  <div class="small">// online <span id="cnt"></span></div><div id="online"></div>
 </aside>
+<div id="scrim"></div>
 <main>
- <div id="top"><button id="burger">☰</button><span class="small" id="status"></span></div>
+ <div id="top"><button id="burger" aria-label="menu">☰</button><span id="mtitle">SLEEP LATE.</span><span class="small" id="status"></span></div>
  <div id="pin"></div>
  <div id="msgs"></div>
  <form id="f">
   <button type="button" id="plus" title="Upload files">＋</button>
   <input type="file" id="file" hidden multiple>
-  <input id="txt" placeholder="say something..." autocomplete="off" maxlength="2000">
+  <input id="txt" placeholder="say something..." autocomplete="off" autocapitalize="sentences" enterkeyhint="send" maxlength="2000">
   <button id="sendBtn">send</button>
  </form>
 </main></section>
@@ -254,7 +283,12 @@ $('online').onclick=e=>{const d=e.target.closest('[data-user]');if(d)userCard(d.
 function modal(html,wide){$('card').className='card'+(wide?' wide':'');$('card').innerHTML='<button class="x" data-act="close">✕</button>'+html;$('modal').classList.add('open')}
 function closeModal(){$('modal').classList.remove('open');$('card').innerHTML=''}
 $('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
-$('burger').onclick=()=>$('side').classList.toggle('open');
+const closeDrawer=()=>{$('side').classList.remove('open');$('scrim').classList.remove('on')};
+$('burger').onclick=()=>{const o=$('side').classList.toggle('open');$('scrim').classList.toggle('on',o)};
+$('scrim').onclick=closeDrawer;
+$('side').addEventListener('click',e=>{if(e.target.closest('#meBtn,#modBtn,#online [data-user]'))closeDrawer()});
+$('txt').addEventListener('focus',()=>setTimeout(()=>{$('msgs').scrollTop=$('msgs').scrollHeight},300));
+if(window.visualViewport)visualViewport.addEventListener('resize',()=>{$('msgs').scrollTop=$('msgs').scrollHeight});
 
 /* ---------- user card ---------- */
 async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)return;

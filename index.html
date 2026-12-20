@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<title>Katies Nightmare [乱]</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="imgs/siteprofile.png">
+<!-- Link preview (Discord, Twitter, etc.) -->
+<meta name="theme-color" content="#808080">
+<meta name="description" content="Welcome to the talking site.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="<{[乱]}>">
+<meta property="og:title" content="&#10013; TALK TO KATIE AND OTHERS">
+<meta property="og:description" content="A site to talk. |&#10;&#10;Socials: (tiktok - reallocalkatie_alt) (youtube - localkatie).">
+<!-- Optional: full https URLs only, hosted images are required for previews -->
+<!-- <meta property="og:image" content="https://zynix-download.vercel.app/imgs/siteprofile.png"> -->
+<!-- <meta property="og:url" content="https://zynix-download.vercel.app/"> -->
+<meta name="twitter:card" content="summary">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--dim:#888;--line:#333}
+body{font-family:"Courier New",monospace;color:#fff;height:100vh;overflow:hidden;background:#000 url(bg.jpg) center/cover fixed}
+body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,.74);z-index:0}
+.screen{display:none;position:relative;z-index:1}.screen.on{display:flex}
+h1{font-size:18px;letter-spacing:3px;text-shadow:0 0 8px #fff}
+button{font:inherit;background:#000;color:#fff;border:1px solid #fff;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){background:#fff;color:#000}button:disabled{opacity:.35;cursor:not-allowed}
+button.sm{padding:2px 7px;font-size:11px;border-color:#555}
+input,textarea{font:inherit;background:#000;color:#fff;border:1px solid var(--line);padding:9px;width:100%}
+input:focus,textarea:focus{outline:none;border-color:#fff}
+input[type=checkbox]{width:auto}
+.small{font-size:11px;color:var(--dim)}
+.center{align-items:center;justify-content:center;height:100vh}
+.card{background:rgba(0,0,0,.92);border:1px solid #fff;padding:24px;width:360px;max-width:94vw;display:flex;flex-direction:column;gap:12px;position:relative}
+.card.wide{width:720px;max-height:88vh;overflow:auto}
+.tabs{display:flex;gap:6px}.tabs button.on{background:#fff;color:#000}
+.err{color:#fff;font-size:12px;border-left:3px solid #fff;padding-left:8px;min-height:0}
+.av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222;border:1px solid #fff;flex:none;filter:grayscale(1)}
+.av.xl{width:84px;height:84px}.av.s{width:24px;height:24px}
+#app{height:100vh;max-width:1150px;margin:auto;border:1px solid var(--line);background:rgba(0,0,0,.55);backdrop-filter:blur(3px);width:100%}
+aside{width:250px;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:10px}
+.me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);cursor:pointer}.me:hover{border-color:#fff}
+#online{overflow:auto;display:flex;flex-direction:column;gap:6px}
+#online div{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+#top{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+#burger{display:none}
+#pin{padding:6px 14px;border-bottom:1px solid var(--line);font-size:12px;display:none;background:rgba(255,255,255,.07)}
+#msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.m{display:flex;gap:10px;max-width:82%}.m.mine{align-self:flex-end;flex-direction:row-reverse}
+.b{border:1px solid var(--line);padding:8px 12px;background:rgba(0,0,0,.6);min-width:0;word-wrap:break-word;overflow-wrap:anywhere}
+.mine .b{background:#fff;color:#000}
+.n{font-size:11px;color:var(--dim);margin-bottom:3px}.mine .n{color:#444}
+.n .nm{cursor:pointer;font-weight:bold;color:#fff}.mine .n .nm{color:#000}
+.badge{border:1px solid currentColor;padding:0 4px;font-size:10px;margin-left:4px}
+.acts{display:flex;gap:4px;margin-top:5px;opacity:.55}.m:hover .acts{opacity:1}
+.del{color:var(--dim);font-style:italic}
+img.up,video.up{max-width:260px;max-height:260px;display:block;margin-top:4px;filter:grayscale(1)}
+.b a{color:inherit}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#note{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:8px 16px;z-index:20;display:none;max-width:90vw}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:10}#modal.open{display:flex}
+.x{position:absolute;top:8px;right:8px;padding:1px 7px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.item{border:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+@media(max-width:760px){aside{display:none;position:absolute;z-index:5;height:100%;background:#000}aside.open{display:flex}#burger{display:block}}
+</style></head><body>
+<div id="note"></div>
+
+<section id="setup" class="screen center"><div class="card"><h1>SETUP NEEDED</h1><div class="small">Open index.html and fill in SUPABASE_URL and SUPABASE_ANON_KEY at the top of the script. See README.md.</div></div></section>
+
+<section id="auth" class="screen center"><div class="card">
+ <h1>SLEEP LATE.</h1>
+ <div class="tabs"><button id="tLogin" class="on">log in</button><button id="tSign">sign up</button></div>
+ <input id="aUser" placeholder="username (a-z, 0-9, _)" autocomplete="username" maxlength="20">
+ <input id="aDisp" placeholder="display name" maxlength="32" style="display:none">
+ <input id="aPass" type="password" placeholder="password (8+ characters)" autocomplete="current-password">
+ <div class="err" id="aErr"></div>
+ <button id="aGo">log in</button>
+</div></section>
+
+<section id="banned" class="screen center"><div class="card"><h1>YOU ARE BANNED</h1><div id="banReason"></div><button onclick="logout()">log out</button></div></section>
+
+<section id="app" class="screen">
+<aside id="side">
+ <h1>SLEEP LATE.</h1>
+ <div class="me" id="meBtn"><img class="av" id="meAv"><div><div id="meName"></div><div class="small" id="meUser"></div><div class="small">⚙ settings</div></div></div>
+ <button id="modBtn" style="display:none">🛡 moderation <span id="repCnt"></span></button>
+ <div class="small">// online <span id="cnt"></span></div><div id="online"></div>
+</aside>
+<main>
+ <div id="top"><button id="burger">☰</button><span class="small" id="status"></span></div>
+ <div id="pin"></div>
+ <div id="msgs"></div>
+ <form id="f">
+  <button type="button" id="plus" title="Upload files">＋</button>
+  <input type="file" id="file" hidden multiple>
+  <input id="txt" placeholder="say something..." autocomplete="off" maxlength="2000">
+  <button id="sendBtn">send</button>
+ </form>
+</main></section>
+
+<div id="modal"><div class="card" id="card"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://phvjvoazpmyxytghkkwm.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBodmp2b2F6cG15eHl0Z2hra3dtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MjI3NDYsImV4cCI6MjExMzI5ODc0Nn0.b1gUtg8-xDF-xjwjOnqhUOoaDTlCW1c8C1sDw0YtYnU';
+const EMAIL_DOMAIN='sleeplate-users.example.com';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//.test(u||'')?u:'#';
+const isMod=p=>!!p&&(p.role==='mod'||p.role==='admin');
+const fmt=t=>{const d=new Date(t);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):d.toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};
+const avCache={};
+function av(p){if(p&&p.avatar_url)return p.avatar_url;const ch=((p&&p.display_name)||'?')[0].toUpperCase();
+ if(avCache[ch])return avCache[ch];const c=document.createElement('canvas');c.width=c.height=100;const x=c.getContext('2d');
+ x.fillStyle='#111';x.fillRect(0,0,100,100);x.fillStyle='#fff';x.font='bold 52px monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,50,54);return avCache[ch]=c.toDataURL()}
+let noteT;function note(m,ms=5000){const n=$('note');n.textContent=m;n.style.display='block';clearTimeout(noteT);noteT=setTimeout(()=>n.style.display='none',ms)}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+
+let sb,me,profiles={},msgs=[],pins=[],settings={locked:false,slow_mode_seconds:0},onlineIds=[],chan,hasMore=false,muteT;
+function canMod(t){if(!isMod(me)||!t||t.id===me.id)return false;if(t.role==='user')return true;return t.role==='mod'&&me.role==='admin'}
+async function rpc(name,args,ok){const {data,error}=await sb.rpc(name,args);if(error){note(error.message);return null}if(ok)note(ok);return data??true}
+
+/* ---------- auth ---------- */
+let signup=false;
+function setTab(s){signup=s;$('tLogin').classList.toggle('on',!s);$('tSign').classList.toggle('on',s);$('aDisp').style.display=s?'block':'none';$('aGo').textContent=s?'create account':'log in';$('aErr').textContent=''}
+$('tLogin').onclick=()=>setTab(false);$('tSign').onclick=()=>setTab(true);
+['aUser','aDisp','aPass'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()}));
+$('aGo').onclick=async()=>{
+ const err=m=>$('aErr').textContent=m;err('');
+ const u=$('aUser').value.trim().toLowerCase(),pw=$('aPass').value;
+ if(!/^[a-z0-9_]{3,20}$/.test(u))return err('Username: 3-20 characters, a-z 0-9 _ only.');
+ if(pw.length<8)return err('Password must be at least 8 characters.');
+ $('aGo').disabled=true;
+ try{
+  const email=u+'@'+EMAIL_DOMAIN;
+  if(signup){
+   const {data:free}=await sb.rpc('username_available',{p_username:u});
+   if(!free)return err('That username is taken.');
+   const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{username:u,display_name:$('aDisp').value.trim()||u}}});
+   if(error)return err(error.message);
+   if(!data.session)return err('Account created, but email confirmation is on in Supabase. Turn it off (see README) then log in.');
+  }else{
+   const {error}=await sb.auth.signInWithPassword({email,password:pw});
+   if(error)return err('Wrong username or password.');
+  }
+  $('aPass').value='';await boot();
+ }finally{$('aGo').disabled=false}
+};
+async function logout(){try{if(chan)await sb.removeChannel(chan)}catch(e){}await sb.auth.signOut();location.reload()}
+
+/* ---------- boot ---------- */
+async function start(){
+ if(SUPABASE_URL.includes('YOUR-')||SUPABASE_ANON_KEY.includes('YOUR-'))return show('setup');
+ sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session}}=await sb.auth.getSession();
+ if(session)await boot();else show('auth');
+}
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();if(!session)return show('auth');
+ const {data:p}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+ if(!p){await sb.auth.signOut();return show('auth')}
+ me=p;
+ if(me.banned){$('banReason').textContent=me.ban_reason||'No reason given.';return show('banned')}
+ const [pr,st,ms,pn]=await Promise.all([
+  sb.from('profiles').select('*').limit(5000),
+  sb.from('settings').select('*').eq('id',1).single(),
+  sb.from('messages').select('*').order('id',{ascending:false}).limit(150),
+  sb.from('messages').select('*').eq('pinned',true).eq('deleted',false).order('id')]);
+ profiles={};(pr.data||[]).forEach(x=>profiles[x.id]=x);profiles[me.id]=me;
+ settings=st.data||settings;hasMore=(ms.data||[]).length===150;msgs=(ms.data||[]).slice().reverse();pins=pn.data||[];
+ show('app');renderMe();renderAll();subscribe();
+ if(isMod(me))refreshRepCount();
+}
+function subscribe(){
+ if(chan)sb.removeChannel(chan);
+ chan=sb.channel('room',{config:{presence:{key:me.id}}})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async p=>{await ensureProfile(p.new.user_id);upsertMsg(p.new)})
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},p=>upsertMsg(p.new))
+ .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{const n=p.new;if(!n||!n.id)return;profiles[n.id]=n;
+   if(n.id===me.id){if(n.banned)return location.reload();me=n;renderMe();updateComposer();$('modBtn').style.display=isMod(me)?'block':'none'}
+   renderMsgs(true);renderOnline()})
+ .on('postgres_changes',{event:'UPDATE',schema:'public',table:'settings'},p=>{settings=p.new;updateComposer()})
+ .on('postgres_changes',{event:'INSERT',schema:'public',table:'warnings',filter:'user_id=eq.'+me.id},p=>alert('⚠ Warning from moderators:\n\n'+p.new.reason))
+ .on('presence',{event:'sync'},()=>{onlineIds=Object.keys(chan.presenceState());renderOnline()})
+ .subscribe(async s=>{if(s==='SUBSCRIBED')await chan.track({t:Date.now()})});
+}
+async function ensureProfile(id){if(profiles[id])return;const {data}=await sb.from('profiles').select('*').eq('id',id).single();if(data)profiles[id]=data}
+
+/* ---------- render ---------- */
+function renderMe(){$('meAv').src=av(me);$('meName').textContent=me.display_name;$('meUser').textContent='@'+me.username+(isMod(me)?' · '+me.role:'');$('modBtn').style.display=isMod(me)?'block':'none'}
+function renderAll(){renderMsgs(false);renderOnline();updateComposer()}
+function renderOnline(){$('cnt').textContent='('+onlineIds.length+')';const box=$('online');box.innerHTML='';
+ onlineIds.forEach(id=>{const u=profiles[id];if(!u)return;const d=document.createElement('div');d.dataset.user=id;
+  d.innerHTML=`<img class="av s" src="${esc(av(u))}"><span>${esc(u.display_name)}${isMod(u)?' <span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''}</span>`;box.appendChild(d)})}
+function fileHTML(f){const u=esc(safeUrl(f.url));const t=f.type||'';
+ if(/^image\/(png|jpe?g|gif|webp)$/.test(t))return `<a href="${u}" target="_blank" rel="noopener"><img class="up" src="${u}" alt=""></a>`;
+ if(t.startsWith('audio/'))return `<audio controls src="${u}"></audio>`;
+ if(t.startsWith('video/'))return `<video class="up" controls src="${u}"></video>`;
+ return `<div>📎 <a href="${u}" target="_blank" rel="noopener" download="${esc(f.name)}">${esc(f.name)}</a> <span class="small">(${(f.size/1024).toFixed(1)} KB)</span></div>`}
+function renderMsgs(keep){const box=$('msgs');const stick=!keep||box.scrollHeight-box.scrollTop-box.clientHeight<90;const prev=box.scrollTop;
+ let h=hasMore?'<button class="sm" data-act="older">load older messages</button>':'';
+ msgs.forEach(m=>{const u=profiles[m.user_id]||{id:m.user_id,display_name:'unknown',username:'unknown'};const mine=m.user_id===me.id;
+  const body=m.deleted?'<div class="del">message deleted</div>':(m.content?`<div>${esc(m.content)}</div>`:'')+(m.files||[]).map(fileHTML).join('');
+  let acts='';
+  if(!m.deleted){
+   if(!mine)acts+=`<button class="sm" data-act="report" data-id="${m.id}">⚑ report</button>`;
+   if(mine||canMod(u))acts+=`<button class="sm" data-act="del" data-id="${m.id}">🗑 delete</button>`;
+   if(isMod(me))acts+=`<button class="sm" data-act="pin" data-id="${m.id}">${m.pinned?'unpin':'📌 pin'}</button>`}
+  h+=`<div class="m${mine?' mine':''}"><img class="av" src="${esc(av(u))}"><div class="b"><div class="n"><span class="nm" data-user="${esc(u.id)}">${esc(u.display_name)}</span> @${esc(u.username)}${isMod(u)?'<span class="badge">'+(u.role==='admin'?'ADMIN':'MOD')+'</span>':''} · ${fmt(m.created_at)}${m.pinned?' · 📌':''}</div>${body}<div class="acts">${acts}</div></div></div>`});
+ box.innerHTML=h;box.scrollTop=stick?box.scrollHeight:prev;
+ const pb=$('pin');if(pins.length){const p=pins[pins.length-1],u=profiles[p.user_id]||{};pb.style.display='block';pb.innerHTML=`📌 <b>${esc(u.display_name||'')}</b>: ${esc((p.content||'(attachment)').slice(0,160))}${pins.length>1?' <span class="small">(+'+(pins.length-1)+' more)</span>':''}`}else pb.style.display='none'}
+function upsertMsg(m){const i=msgs.findIndex(x=>x.id===m.id);if(i>=0)msgs[i]=m;else{msgs.push(m);msgs.sort((a,b)=>a.id-b.id)}
+ pins=pins.filter(x=>x.id!==m.id);if(m.pinned&&!m.deleted)pins.push(m);pins.sort((a,b)=>a.id-b.id);renderMsgs(true)}
+function updateComposer(){const muted=me.muted_until&&new Date(me.muted_until)>new Date(),locked=settings.locked&&me.role==='user';
+ const dis=muted||locked;$('txt').disabled=$('sendBtn').disabled=$('plus').disabled=dis;
+ $('txt').placeholder=muted?'you are muted until '+fmt(me.muted_until):locked?'chat is locked by moderators':'say something...';
+ $('status').textContent=[settings.locked?'🔒 chat locked':'',settings.slow_mode_seconds>0?'slow mode '+settings.slow_mode_seconds+'s':''].filter(Boolean).join(' · ');
+ clearTimeout(muteT);if(muted)muteT=setTimeout(updateComposer,new Date(me.muted_until)-Date.now()+500)}
+
+/* ---------- sending ---------- */
+$('f').onsubmit=async e=>{e.preventDefault();const t=$('txt').value.trim();if(!t)return;
+ const id=await rpc('send_message',{p_content:t,p_files:[]});if(id){$('txt').value='';await fetchMsg(id)}};
+async function fetchMsg(id){const {data}=await sb.from('messages').select('*').eq('id',id).single();if(data)upsertMsg(data)}
+$('plus').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const fl=[...e.target.files];e.target.value='';if(!fl.length)return;
+ const out=[];note('uploading...',60000);
+ for(const f of fl.slice(0,10)){
+  if(f.size>10*1024*1024){note(f.name+' is over 10 MB');continue}
+  const safe=f.name.replace(/[^\w.\-]/g,'_').slice(-80);
+  const path=`${me.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
+  const {error}=await sb.storage.from('uploads').upload(path,f,{contentType:f.type||'application/octet-stream'});
+  if(error){note('upload failed: '+error.message);continue}
+  out.push({name:f.name,type:f.type||'application/octet-stream',size:f.size,url:sb.storage.from('uploads').getPublicUrl(path).data.publicUrl})}
+ if(!out.length)return;
+ const id=await rpc('send_message',{p_content:$('txt').value.trim(),p_files:out});
+ if(id){$('txt').value='';note('sent',1500);await fetchMsg(id)}};
+
+/* ---------- message actions ---------- */
+$('msgs').onclick=async e=>{
+ const nm=e.target.closest('[data-user]');if(nm)return userCard(nm.dataset.user);
+ const b=e.target.closest('[data-act]');if(!b)return;const id=+b.dataset.id,act=b.dataset.act;
+ if(act==='older'){const oldest=msgs[0]?.id;const {data}=await sb.from('messages').select('*').lt('id',oldest).order('id',{ascending:false}).limit(100);
+  hasMore=(data||[]).length===100;for(const m of (data||[]).reverse()){await ensureProfile(m.user_id);msgs.unshift(m)}renderMsgs(true);return}
+ const m=msgs.find(x=>x.id===id);
+ if(act==='report'){const r=prompt('Why are you reporting this message?');if(r===null)return;await rpc('report_message',{p_id:id,p_reason:r},'Reported. Moderators will review it.')}
+ if(act==='del'){if(!confirm('Delete this message?'))return;const own=m&&m.user_id===me.id;const r=own?'':prompt('Reason (optional)')||'';await rpc('delete_message',{p_id:id,p_reason:r})}
+ if(act==='pin')await rpc('pin_message',{p_id:id,p_pinned:!m.pinned})};
+$('online').onclick=e=>{const d=e.target.closest('[data-user]');if(d)userCard(d.dataset.user)};
+
+/* ---------- modal ---------- */
+function modal(html,wide){$('card').className='card'+(wide?' wide':'');$('card').innerHTML='<button class="x" data-act="close">✕</button>'+html;$('modal').classList.add('open')}
+function closeModal(){$('modal').classList.remove('open');$('card').innerHTML=''}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+$('burger').onclick=()=>$('side').classList.toggle('open');
+
+/* ---------- user card ---------- */
+async function userCard(id){await ensureProfile(id);const u=profiles[id];if(!u)return;
+ const muted=u.muted_until&&new Date(u.muted_until)>new Date();
+ let h=`<div style="text-align:center"><img class="av xl" src="${esc(av(u))}"></div><h1 style="text-align:center">${esc(u.display_name)}</h1>
+ <div class="small" style="text-align:center">@${esc(u.username)}${isMod(u)?' · '+u.role:''}${muted?' · muted':''}${u.banned?' · banned':''}</div>
+ <div>${esc(u.bio||'')}</div><div class="small">joined ${new Date(u.created_at).toLocaleDateString()}</div>`;
+ if(canMod(u)){h+=`<hr style="border-color:#333"><div class="small">// moderation</div><div class="row" data-uid="${esc(u.id)}">
+  <button data-act="warn">warn</button><button data-act="mute" data-m="10">mute 10m</button><button data-act="mute" data-m="60">mute 1h</button>
+  <button data-act="mute" data-m="1440">mute 24h</button><button data-act="mute" data-m="0">unmute</button>
+  <button data-act="purge">delete all msgs</button><button data-act="${u.banned?'unban':'ban'}">${u.banned?'unban':'ban'}</button>
+  ${me.role==='admin'?`<button data-act="role" data-r="${u.role==='mod'?'user':'mod'}">${u.role==='mod'?'remove mod':'make mod'}</button>`:''}</div>`}
+ modal(h)}
+$('card').onclick=async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+ if(act==='close')return closeModal();
+ const row=b.closest('[data-uid]');const uid=row&&row.dataset.uid;
+ if(uid){
+  if(act==='warn'){const r=prompt('Warning message');if(r)await rpc('warn_user',{p_user:uid,p_reason:r},'Warning sent')}
+  if(act==='mute'){const r=+b.dataset.m?prompt('Reason (optional)')||'':'';await rpc('mute_user',{p_user:uid,p_minutes:+b.dataset.m,p_reason:r},+b.dataset.m?'User muted':'User unmuted')}
+  if(act==='purge'&&confirm('Delete ALL messages from this user?')){const n=await rpc('purge_user_messages',{p_user:uid});if(n!==null)note('Deleted '+n+' messages')}
+  if(act==='ban'){const r=prompt('Ban reason');if(r!==null)await rpc('ban_user',{p_user:uid,p_banned:true,p_reason:r},'User banned')}
+  if(act==='unban')await rpc('ban_user',{p_user:uid,p_banned:false,p_reason:''},'User unbanned');
+  if(act==='role')await rpc('set_role',{p_user:uid,p_role:b.dataset.r},'Role updated');
+  if(['warn','mute','purge','ban','unban','role'].includes(act)){const {data}=await sb.from('profiles').select('*').eq('id',uid).single();if(data)profiles[uid]=data;
+   if(document.getElementById('panelBody')){panel(curTab)}else userCard(uid)}
+  return}
+ if(act==='save')return saveSettings();
+ if(act==='logout')return logout();
+ if(act==='tab')return panel(b.dataset.t);
+ if(act==='applychat'){await rpc('set_chat',{p_locked:$('cLock').checked,p_slow:+$('cSlow').value||0},'Chat settings updated')}
+ if(act==='clearchat'&&confirm('Mark ALL messages as deleted?'))await rpc('clear_chat',{},'Chat cleared');
+ if(act==='ruser')return userCard(b.dataset.u);
+ if(['rdel','rres','rdis'].includes(act)){const rid=+b.dataset.r;
+  if(act==='rdel'){if(await rpc('delete_message',{p_id:+b.dataset.m,p_reason:'reported'})===null)return}
+  await rpc('resolve_report',{p_id:rid,p_status:act==='rdis'?'dismissed':'resolved'});panel('reports');refreshRepCount()}
+ if(act==='uopen')return userCard(b.dataset.u)};
+
+/* ---------- settings ---------- */
+let newAvatar=null;
+$('meBtn').onclick=()=>{newAvatar=null;modal(`<h1>SETTINGS</h1><div style="text-align:center"><img class="av xl" id="sAv" src="${esc(av(me))}"></div>
+ <input type="file" id="sFile" accept="image/*"><div class="small">username: @${esc(me.username)} (can't be changed)</div>
+ <label class="small">display name</label><input id="sName" maxlength="32" value="${esc(me.display_name)}">
+ <label class="small">bio</label><textarea id="sBio" maxlength="160" rows="3">${esc(me.bio)}</textarea>
+ <div class="row"><button data-act="save">save</button><button data-act="logout">log out</button></div>`);
+ $('sFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const s=Math.min(img.width,img.height);
+   x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);c.toBlob(b=>{newAvatar=b;$('sAv').src=URL.createObjectURL(b)},'image/jpeg',.85)};
+  img.src=URL.createObjectURL(f)}};
+async function saveSettings(){const patch={display_name:$('sName').value.trim()||me.username,bio:$('sBio').value.trim()};
+ if(newAvatar){const path=`${me.id}/${Date.now()}.jpg`;const {error}=await sb.storage.from('avatars').upload(path,newAvatar,{contentType:'image/jpeg'});
+  if(error)return note('avatar upload failed: '+error.message);patch.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
+ const {data,error}=await sb.from('profiles').update(patch).eq('id',me.id).select().single();
+ if(error)return note(error.message);me=data;profiles[me.id]=me;renderMe();renderMsgs(true);closeModal();note('Saved',1500)}
+
+/* ---------- moderation panel ---------- */
+let curTab='reports';
+$('modBtn').onclick=()=>{modal(`<h1>MODERATION</h1><div class="tabs">${['reports','users','log','chat'].map(t=>`<button data-act="tab" data-t="${t}" id="tab_${t}">${t}</button>`).join('')}</div><div id="panelBody" class="row" style="flex-direction:column"></div>`,true);panel('reports')};
+async function refreshRepCount(){const {count}=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');$('repCnt').textContent=count?'('+count+')':''}
+const pname=id=>{const p=profiles[id];return p?esc(p.display_name)+' <span class="small">@'+esc(p.username)+'</span>':'unknown'};
+async function panel(t){curTab=t;document.querySelectorAll('[id^=tab_]').forEach(b=>b.classList.toggle('on',b.id==='tab_'+t));const body=$('panelBody');if(!body)return;body.innerHTML='loading...';
+ if(t==='reports'){const {data,error}=await sb.from('reports').select('*, messages(id,content,files,user_id,deleted)').eq('status','open').order('created_at',{ascending:false}).limit(100);
+  if(error)return body.textContent=error.message;
+  body.innerHTML=(data||[]).map(r=>{const m=r.messages||{};return `<div class="item"><div class="small">${fmt(r.created_at)} · reported by ${pname(r.reporter_id)}</div>
+   <div>reason: ${esc(r.reason||'(none)')}</div><div style="border-left:3px solid #555;padding-left:8px">${pname(m.user_id)}: ${m.deleted?'<i>already deleted</i>':esc(m.content||'(attachment)')}</div>
+   <div class="row">${m.deleted?'':`<button data-act="rdel" data-r="${r.id}" data-m="${m.id}">delete message</button>`}<button data-act="rres" data-r="${r.id}">resolve</button><button data-act="rdis" data-r="${r.id}">dismiss</button><button data-act="ruser" data-u="${esc(m.user_id)}">user</button></div></div>`}).join('')||'<div class="small">no open reports</div>'}
+ if(t==='users'){body.innerHTML='<input id="uq" placeholder="search username or display name">'+'<div id="ulist" style="display:flex;flex-direction:column;gap:6px;width:100%"></div>';
+  const draw=()=>{const q=$('uq').value.toLowerCase();$('ulist').innerHTML=Object.values(profiles).filter(p=>!q||p.username.includes(q)||p.display_name.toLowerCase().includes(q)).slice(0,60).map(p=>{
+   const mu=p.muted_until&&new Date(p.muted_until)>new Date();return `<div class="item" style="flex-direction:row;align-items:center;gap:10px"><img class="av s" src="${esc(av(p))}"><span style="flex:1">${esc(p.display_name)} <span class="small">@${esc(p.username)} ${p.role!=='user'?'· '+p.role:''} ${mu?'· muted':''} ${p.banned?'· BANNED':''}</span></span><button class="sm" data-act="uopen" data-u="${esc(p.id)}">open</button></div>`}).join('')};
+  $('uq').oninput=draw;draw()}
+ if(t==='log'){const {data,error}=await sb.from('mod_log').select('*').order('created_at',{ascending:false}).limit(100);if(error)return body.textContent=error.message;
+  body.innerHTML=(data||[]).map(l=>`<div class="item"><div><b>${esc(l.action)}</b> by ${pname(l.mod_id)}${l.target_user?' → '+pname(l.target_user):''} <span class="small">${fmt(l.created_at)}</span></div>${l.details?'<div class="small">'+esc(l.details)+'</div>':''}</div>`).join('')||'<div class="small">empty</div>'}
+ if(t==='chat'){body.innerHTML=`<label><input type="checkbox" id="cLock" ${settings.locked?'checked':''}> lock chat (only mods can send)</label>
+  <label>slow mode (seconds, 0 = off) <input type="number" id="cSlow" min="0" max="3600" value="${settings.slow_mode_seconds}" style="width:100px"></label>
+  <div class="row"><button data-act="applychat">apply</button><button data-act="clearchat">clear chat</button></div>`}}
+
+start();
+</script></body></html>
